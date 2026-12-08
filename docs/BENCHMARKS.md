@@ -1,8 +1,13 @@
 # Benchmarks
 
-Every number on this page was measured by [`scripts/bench.ts`](../scripts/bench.ts) on 2026-12-08. The raw
-output is committed in [`bench-results/`](../bench-results). These are single-machine numbers, meant to show
-behavior and bottlenecks. They aren't a capacity claim for a production cluster.
+Every number on this page was measured by [`scripts/bench.ts`](../scripts/bench.ts) on 2026-12-08. These are
+single-machine numbers, meant to show behavior and bottlenecks. They aren't a capacity claim for a production
+cluster.
+
+> **Raw output isn't in this repository.** Each run writes its full results to `bench-results/<timestamp>.json`
+> on the machine that ran it. That folder's JSON files are git-ignored, so they stay local. The tables below
+> transcribe every run from the two 2026-12-08 result files in full, and [Reproduce](#reproduce) shows how to
+> generate your own.
 
 ## Setup
 
@@ -26,7 +31,8 @@ behavior and bottlenecks. They aren't a capacity claim for a production cluster.
 
 ## Results: CPU-trivial jobs (`sleepMs = 0`, 16 slots per worker)
 
-`npm run bench`, raw output in `bench-results/2026-12-08T11-21-06-349Z.json`
+Command: `npm run bench` (the default matrix). Source: local result file
+`2026-12-08T11-21-06-349Z.json` (not committed).
 
 | Jobs | Workers × slots | submit/s | Throughput (jobs/s) | Wall | Queue p50 / p95 / p99 | E2E p95 | Dup | Unfinished |
 |---:|---|---:|---:|---:|---|---:|---:|---:|
@@ -42,8 +48,8 @@ behavior and bottlenecks. They aren't a capacity claim for a production cluster.
 
 ## Results: I/O-style jobs (`sleepMs = 20`, 32 slots per worker)
 
-`npm run bench -- --sizes 1000,5000 --workers 1,4 --concurrency 32 --sleep 20`, raw output in
-`bench-results/2026-12-08T11-21-51-337Z.json`
+Command: `npm run bench -- --sizes 1000,5000 --workers 1,4 --concurrency 32 --sleep 20`. Source: local result
+file `2026-12-08T11-21-51-337Z.json` (not committed).
 
 | Jobs | Workers × slots | submit/s | Throughput (jobs/s) | Wall | Queue p50 / p95 / p99 | E2E p95 | Dup | Unfinished |
 |---:|---|---:|---:|---:|---|---:|---:|---:|
@@ -88,7 +94,35 @@ transactional design was kept on purpose. See [ENGINEERING_DECISIONS.md](ENGINEE
 
 ## Reproduce
 
+You need the local setup from the [README](../README.md#local-development--setup): dependencies installed, and
+PostgreSQL and Redis running, with `DATABASE_URL` set in `.env`. Stop `npm run dev` first so the dev stack
+doesn't compete for the same PostgreSQL and CPU.
+
 ```bash
-npm run db:setup && npm run bench      # creates flowforge_bench on first run; never touches dev/test data
-npm run bench -- --sizes 1000 --workers 2 --concurrency 32 --sleep 10
+npm run bench
 ```
+
+This runs the default matrix (the first table above). The script creates the `flowforge_bench` database if it's
+missing and applies migrations to it. It uses Redis db 4 with the `ffb:` key prefix, so it never touches dev
+or test data.
+
+To repeat the I/O-style runs (the second table):
+
+```bash
+npm run bench -- --sizes 1000,5000 --workers 1,4 --concurrency 32 --sleep 20
+```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--sizes` | `100,1000,10000` | Comma-separated job counts; one run per size for each worker count |
+| `--workers` | `1,2,4` | Comma-separated worker-process counts |
+| `--concurrency` | `16` | Slots per worker process |
+| `--sleep` | `0` | Milliseconds each `bench.noop` job sleeps, to simulate I/O |
+
+| Environment variable | Default | Purpose |
+|---|---|---|
+| `BENCH_DATABASE_URL` | `DATABASE_URL` with the database name replaced by `flowforge_bench` | Where the benchmark runs |
+| `BENCH_REDIS_URL` | `redis://localhost:6379/4` | Redis used by the benchmark |
+
+Each run prints its results and writes them to `bench-results/<timestamp>.json` in the repository root. These
+files are git-ignored. Expect different numbers on different hardware and PostgreSQL settings.
