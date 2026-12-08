@@ -1,0 +1,54 @@
+{
+  "name": "flowforge",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "npm run dev -w @flowforge/api",
+    "dev:worker": "npm run dev -w @flowforge/worker",
+    "dev:scheduler": "npm run dev -w @flowforge/scheduler",
+    "dev:web": "npm run dev -w @flowforge/web",
+    "db:migrate": "npm run migrate -w @flowforge/db",
+    "db:deploy": "npm run deploy -w @flowforge/db",
+    "db:generate": "npm run generate -w @flowforge/db",
+    "db:setup": "node scripts/db-setup.mjs",
+    "seed": "tsx scripts/seed.ts",
+    "demo:load": "tsx scripts/demo-workload.ts",
+    "bench": "tsx scripts/bench.ts",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:web": "vitest run --project web",
+    "test:e2e": "playwright test",
+    "build": "npm run build --workspaces --if-present",
+    "postinstall": "npm run generate -w @flowforge/db && npm run build -w flowforge-sdk"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "tsx": "^4.23.15",
+    "tsup": "^9.0.0",
+    "vitest": "^4.1.12",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.30.0",
+    "typescript-eslint": "^8.75.0",
+    "@eslint/js": "^9.30.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "@playwright/test": "^1.65.2"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "effect": "^3.22.1"
+  }
+}

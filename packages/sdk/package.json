@@ -1,0 +1,14 @@
+{
+  "name": "flowforge-sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for the FlowForge job platform",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "default": "./src/index.ts" } },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

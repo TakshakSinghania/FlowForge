@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules
+dist
+*.tsbuildinfo
+packages/db/src/generated
+
+# secrets and local env (keep the example)
+.env
+.env.*
+!.env.example
+
+# test, benchmark and run artifacts
+coverage
+playwright-report
+test-results
+bench-results/*.json
+.run
+*.log
+
+# local editor and tool settings
+.claude
+.vscode
+.idea
+.DS_Store

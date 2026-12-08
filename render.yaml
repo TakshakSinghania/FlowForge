@@ -1,0 +1,66 @@
+# Render Blueprint: API (web service), worker and scheduler (background workers), Postgres, Key Value (Redis).
+# Not deployed by this repository. See docs/DEPLOYMENT.md before using.
+databases:
+  - name: flowforge-db
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+
+services:
+  - type: keyvalue
+    name: flowforge-redis
+    plan: starter
+    maxmemoryPolicy: noeviction # the queue must never be evicted
+    ipAllowList: []
+
+  - type: web
+    name: flowforge-api
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build -w @flowforge/api && npm run db:deploy
+    startCommand: npm start -w @flowforge/api
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "10000" # Render routes web traffic to its default PORT, 10000; the API reads API_PORT
+      - key: DATABASE_URL
+        fromDatabase: { name: flowforge-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: flowforge-redis, property: connectionString }
+      - key: TRUST_PROXY
+        value: "true"
+      - key: WEB_ORIGINS
+        sync: false # e.g. https://flowforge.vercel.app
+      - key: COOKIE_SAMESITE
+        value: none # dashboard and API on different sites; use lax with a shared custom domain
+
+  - type: worker
+    name: flowforge-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build -w @flowforge/worker
+    startCommand: npm start -w @flowforge/worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: flowforge-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: flowforge-redis, property: connectionString }
+      - key: WORKER_CONCURRENCY
+        value: "8"
+
+  - type: worker
+    name: flowforge-scheduler
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build -w @flowforge/scheduler
+    startCommand: npm start -w @flowforge/scheduler
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: flowforge-db, property: connectionString }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: flowforge-redis, property: connectionString }

@@ -1,0 +1,19 @@
+{
+  "name": "@flowforge/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/main.ts",
+    "start": "node dist/main.js",
+    "build": "tsup --config ../../tsup.app.config.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@flowforge/core": "*",
+    "@flowforge/db": "*",
+    "@flowforge/shared": "*",
+    "ioredis": "^5.8.0",
+    "pino": "^10.4.0"
+  }
+}

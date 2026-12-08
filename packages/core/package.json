@@ -1,0 +1,17 @@
+{
+  "name": "@flowforge/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@flowforge/db": "*",
+    "@flowforge/shared": "*",
+    "cron-parser": "^5.10.7",
+    "ioredis": "^5.8.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0"
+  }
+}

@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * FlowForge design tokens.
+ * Ink neutrals on a warm off-white, one cobalt accent, and a fixed status palette:
+ *   ok (emerald) = succeeded · warn (amber) = waiting/retrying · err (coral red) = failed
+ *   run (cobalt) = executing · sched (violet) = delayed/scheduled · muted = inert
+ * Components use these semantic names only; never raw Tailwind colors.
+ * Text colors are chosen for >= 4.5:1 contrast on both bg and surface.
+ */
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --surface-2: #f0f0ec;
+  --line: #e3e3dd;
+  --line-strong: #cfcfc7;
+  --fg: #0e1116;
+  --fg-2: #3a404b;
+  --muted: #646c7a;
+  --accent: #2f4fe8;
+  --accent-fg: #ffffff;
+  --accent-soft: #edf0ff;
+  --accent-text: #2a45d1;
+  --ok: #0b7a55;
+  --warn: #9a5800;
+  --err: #c42f3a;
+  --run: #2f4fe8;
+  --sched: #6a3fe0;
+  --ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --shadow-pop: 0 1px 2px rgb(14 17 22 / 0.06), 0 8px 24px -6px rgb(14 17 22 / 0.14);
+  --chart-grid: #ebebe6;
+  --chart-neutral: #9aa1ad;
+}
+
+.dark {
+  --bg: #0a0c10;
+  --surface: #0f1217;
+  --surface-2: #161a21;
+  --line: #1f242d;
+  --line-strong: #2c323d;
+  --fg: #e9ebf0;
+  --fg-2: #b8bec9;
+  --muted: #8a92a1;
+  --accent: #7089ff;
+  --accent-fg: #0a0c10;
+  --accent-soft: #161d3a;
+  --accent-text: #8fa2ff;
+  --ok: #3ecf8e;
+  --warn: #f2b449;
+  --err: #ff6b6b;
+  --run: #7089ff;
+  --sched: #a990ff;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --chart-grid: #1a1f27;
+  --chart-neutral: #5d6574;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-run: var(--run);
+  --color-sched: var(--sched);
+  /* kept as an alias: older class names (text-info) map to the running colour */
+  --color-info: var(--run);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-fg font-sans text-[14px] leading-normal;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  code,
+  kbd,
+  .mono {
+    @apply font-mono;
+    font-feature-settings: "zero", "calt" 0;
+  }
+  /* section eyebrow: small uppercase label used for groups and metric captions */
+  .eyebrow {
+    @apply text-[11px] font-medium tracking-[0.06em] text-muted uppercase;
+  }
+}
+
+/* ---------- motion: short, purposeful, and off for reduced-motion users ---------- */
+@keyframes ff-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes ff-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes ff-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes ff-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+@keyframes ff-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ff-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ff-toast {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ff-dash {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes ff-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.animate-soft-pulse {
+  animation: ff-pulse 1.6s ease-in-out infinite;
+}
+.animate-ping-dot {
+  animation: ff-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.animate-enter {
+  animation: ff-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-toast {
+  animation: ff-toast 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.edge-active {
+  stroke-dasharray: 4 4;
+  animation: ff-dash 0.8s linear infinite;
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  animation: ff-shimmer 1.4s linear infinite;
+}
+
+dialog[open] {
+  animation: ff-pop 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog[open]::backdrop {
+  animation: ff-fade 180ms ease-out;
+}
+dialog.drawer[open] {
+  animation: ff-slide-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog[open],
+  dialog[open]::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
