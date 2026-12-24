@@ -4,12 +4,13 @@ import { ArrowDownUp, ChevronLeft, ChevronRight, ListTree, Plus, RefreshCw, Sear
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { PageHeader } from "@/components/layout/AppShell";
+import { JobTicket, StockChip } from "@/components/ticket";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Dialog } from "@/components/ui/dialog";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
-import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { PriorityBadge, StatusBadge, StatusDot, statusInfo } from "@/components/ui/status";
+import { Field, Input, Segmented, Select, Textarea } from "@/components/ui/form";
+import { PriorityBadge, StatusBadge, StatusMark, statusInfo } from "@/components/ui/status";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { api, errorMessage } from "@/lib/api";
 import { duration, shortId, timeAgo } from "@/lib/format";
@@ -58,6 +59,7 @@ export default function Jobs() {
   const counts = useJobCounts();
   const bulk = useBulkAction();
   const navigate = useNavigate();
+  const { jobsView, setJobsView } = useUi();
 
   // new filters → back to page one, clear selection
   const filterKey = JSON.stringify(filters);
@@ -79,6 +81,13 @@ export default function Jobs() {
     if (!cur.delete(s)) cur.add(s);
     set({ status: [...cur].join(",") || undefined });
   };
+  const toggleAll = () => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)));
+  const toggleOne = (id: string) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (!n.delete(id)) n.add(id);
+      return n;
+    });
   const runBulk = async (action: "cancel" | "retry" | "archive" | "delete") => {
     if (action === "delete" && !(await confirmAction({ title: `Delete ${selected.size} job${selected.size === 1 ? "" : "s"}?`, description: "Their executions and logs are removed permanently. This cannot be undone.", confirmLabel: "Delete", tone: "danger" }))) return;
     bulk.mutate({ action, ids: [...selected] }, { onSuccess: () => setSelected(new Set()) });
@@ -86,100 +95,122 @@ export default function Jobs() {
 
   return (
     <>
-      <PageHeader title="Jobs" description="Every job submitted to this project, newest first." actions={<NewJobButton />} />
+      <PageHeader
+        title="Jobs"
+        description="Every job gets a ticket. The colour is its type, each hole is an attempt, and the stamp is how it ended."
+        actions={
+          <>
+            <Segmented
+              label="Layout"
+              value={jobsView}
+              onChange={setJobsView}
+              options={[
+                { value: "tickets", label: "Tickets" },
+                { value: "list", label: "List" },
+              ]}
+            />
+            <NewJobButton />
+          </>
+        }
+      />
 
-      <div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Filter by status">
-        <button
-          aria-pressed={!filters.status?.length}
-          onClick={() => set({ status: undefined })}
-          className={cn("inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12.5px] font-medium transition-colors", !filters.status?.length ? "border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.05)]" : "border-transparent text-fg-2 hover:bg-surface-2")}
-        >
+      <div className="mb-4 flex flex-wrap gap-x-1 gap-y-1.5" role="group" aria-label="Filter by status">
+        <StatusFilter on={!filters.status?.length} onClick={() => set({ status: undefined })} count={Object.values(counts.data ?? {}).reduce((a, b) => a + b, 0)}>
           All
-          <span className="text-[11.5px] text-muted tabular-nums">{Object.values(counts.data ?? {}).reduce((a, b) => a + b, 0)}</span>
-        </button>
-        {STATUSES.map((s) => {
-          const on = filters.status?.includes(s);
-          return (
-            <button
-              key={s}
-              aria-pressed={!!on}
-              onClick={() => toggleStatus(s)}
-              className={cn("inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12.5px] font-medium transition-colors", on ? "border-line-strong bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.05)]" : "border-transparent text-fg-2 hover:bg-surface-2")}
-            >
-              <StatusDot status={s} />
-              {statusInfo(s).label}
-              <span className="text-[11.5px] text-muted tabular-nums">{counts.data?.[s] ?? 0}</span>
-            </button>
-          );
-        })}
+        </StatusFilter>
+        {/* a job is only "created" for a moment, so that filter appears when there is something in it */}
+        {STATUSES.filter((s) => s !== "CREATED" || counts.data?.[s] || filters.status?.includes(s)).map((s) => (
+          <StatusFilter key={s} on={!!filters.status?.includes(s)} onClick={() => toggleStatus(s)} count={counts.data?.[s] ?? 0}>
+            <StatusMark status={s} />
+            {statusInfo(s).label}
+          </StatusFilter>
+        ))}
       </div>
 
-      <Card padded={false}>
-        <div className="flex flex-wrap items-center gap-2 border-b border-line p-2.5">
-          <div className="relative min-w-[min(100%,220px)] flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted" />
-            <Input aria-label="Search jobs" placeholder="Search by job ID, idempotency key or name prefix" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-8" />
-          </div>
-          <Select aria-label="Priority" className="w-36" value={filters.priority?.[0] ?? ""} onChange={(e) => set({ priority: e.target.value || undefined })}>
-            <option value="">Any priority</option>
-            {PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {p.toLowerCase()}
-              </option>
-            ))}
-          </Select>
-          <Button variant="ghost" size="sm" icon={<ArrowDownUp className="size-3.5" />} onClick={() => set({ sort: filters.sort ? undefined : "createdAt" })}>
-            {filters.sort ? "Oldest first" : "Newest first"}
-          </Button>
-          <Button variant="ghost" size="sm" aria-label="Refresh" icon={<RefreshCw className={cn("size-3.5", jobs.isFetching && "animate-spin")} />} onClick={() => jobs.refetch()} />
-          {hasAny && (
-            <Button variant="ghost" size="sm" icon={<X className="size-3.5" />} onClick={() => (clear(), setSearch(""))}>
-              Clear
-            </Button>
-          )}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[min(100%,220px)] flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <Input aria-label="Search jobs" placeholder="Search by job ID, idempotency key or name prefix" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
-
-        {(filters.name || filters.workflowId) && (
-          <div className="flex gap-2 border-b border-line px-3 py-2 text-[12.5px]">
-            {filters.name && <Chip label={`name: ${filters.name}`} onClear={() => set({ name: undefined })} />}
-            {filters.workflowId && <Chip label={`workflow: ${shortId(filters.workflowId)}`} onClear={() => set({ workflowId: undefined })} />}
-          </div>
+        <Select aria-label="Priority" className="w-38" value={filters.priority?.[0] ?? ""} onChange={(e) => set({ priority: e.target.value || undefined })}>
+          <option value="">Any priority</option>
+          {PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {p.toLowerCase()}
+            </option>
+          ))}
+        </Select>
+        <Button variant="ghost" icon={<ArrowDownUp className="size-4" />} onClick={() => set({ sort: filters.sort ? undefined : "createdAt" })}>
+          {filters.sort ? "Oldest first" : "Newest first"}
+        </Button>
+        <Button variant="ghost" aria-label="Refresh" icon={<RefreshCw className={cn("size-4", jobs.isFetching && "animate-spin")} />} onClick={() => jobs.refetch()} />
+        {hasAny && (
+          <Button variant="ghost" icon={<X className="size-4" />} onClick={() => (clear(), setSearch(""))}>
+            Clear
+          </Button>
         )}
+      </div>
 
-        {selected.size > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-3 py-2">
-            <span className="text-[12.5px] font-medium">{selected.size} selected</span>
-            <div className="ml-auto flex gap-1.5">
-              {(["retry", "cancel", "archive", "delete"] as const).map((a) => (
-                <Button key={a} size="sm" variant={a === "delete" ? "danger" : "secondary"} loading={bulk.isPending && bulk.variables?.action === a} onClick={() => runBulk(a)}>
-                  {a[0]!.toUpperCase() + a.slice(1)}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
+      {(filters.name || filters.workflowId) && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {filters.name && <Chip label={`name: ${filters.name}`} onClear={() => set({ name: undefined })} />}
+          {filters.workflowId && <Chip label={`workflow: ${shortId(filters.workflowId)}`} onClear={() => set({ workflowId: undefined })} />}
+        </div>
+      )}
 
-        {jobs.error ? (
-          <ErrorState error={jobs.error} retry={() => jobs.refetch()} />
-        ) : jobs.isLoading ? (
-          <div className="space-y-2 p-4">
-            {Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} className="h-8" />
+      {selected.size > 0 && (
+        <div className="floor animate-enter sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-[6px] px-4 py-2.5 md:top-3">
+          <span className="text-[16px] font-bold">{selected.size} selected</span>
+          <div className="ml-auto flex flex-wrap gap-1.5">
+            {(["retry", "cancel", "archive", "delete"] as const).map((a) => (
+              <Button key={a} size="sm" variant={a === "delete" ? "danger" : "secondary"} loading={bulk.isPending && bulk.variables?.action === a} onClick={() => runBulk(a)}>
+                {a[0]!.toUpperCase() + a.slice(1)}
+              </Button>
             ))}
           </div>
-        ) : rows.length === 0 ? (
+        </div>
+      )}
+
+      {jobs.error ? (
+        <Card>
+          <ErrorState error={jobs.error} retry={() => jobs.refetch()} />
+        </Card>
+      ) : jobs.isLoading ? (
+        <div className={TICKET_GRID}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <Skeleton key={i} className="h-[124px]" />
+          ))}
+        </div>
+      ) : rows.length === 0 ? (
+        <Card>
           <EmptyState
-            icon={<ListTree className="size-4" />}
+            icon={<ListTree />}
             title={hasAny ? "No jobs match these filters" : "No jobs yet"}
             description={hasAny ? "Try removing a filter." : "Submit a job from here, the SDK or the REST API."}
             action={hasAny ? <Button onClick={() => (clear(), setSearch(""))}>Clear filters</Button> : <NewJobButton />}
           />
-        ) : (
+        </Card>
+      ) : jobsView === "tickets" ? (
+        <>
+          <label className="mb-2.5 inline-flex cursor-pointer items-center gap-2 text-[14px] text-fg-2">
+            <input type="checkbox" checked={allSelected} onChange={toggleAll} />
+            Select all on this page
+          </label>
+          <ul className={TICKET_GRID}>
+            {rows.map((j) => (
+              <li key={j.id} className="min-w-0">
+                <JobTicket job={j} checked={selected.has(j.id)} onCheck={() => toggleOne(j.id)} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <Card padded={false}>
           <Table>
             <thead>
               <tr>
                 <Th className="w-8">
-                  <input type="checkbox" aria-label="Select all on this page" checked={allSelected} onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))} />
+                  <input type="checkbox" aria-label="Select all on this page" checked={allSelected} onChange={toggleAll} />
                 </Th>
                 <Th>Job</Th>
                 <Th className="max-sm:hidden">Status</Th>
@@ -191,42 +222,45 @@ export default function Jobs() {
             </thead>
             <tbody>
               {rows.map((j) => (
-                <JobRow
-                  key={j.id}
-                  job={j}
-                  checked={selected.has(j.id)}
-                  onCheck={() =>
-                    setSelected((s) => {
-                      const n = new Set(s);
-                      if (!n.delete(j.id)) n.add(j.id);
-                      return n;
-                    })
-                  }
-                  onOpen={() => navigate(`/app/jobs/${j.id}`)}
-                />
+                <JobRow key={j.id} job={j} checked={selected.has(j.id)} onCheck={() => toggleOne(j.id)} onOpen={() => navigate(`/app/jobs/${j.id}`)} />
               ))}
             </tbody>
           </Table>
-        )}
+        </Card>
+      )}
 
-        <div className="flex items-center justify-between px-3 py-2 text-[12.5px] text-muted">
-          <span>
-            Page {cursors.length}
-            {rows.length > 0 && ` · ${rows.length} jobs`}
-          </span>
-          <div className="flex gap-1">
-            <Button size="sm" variant="ghost" aria-label="Previous page" disabled={cursors.length === 1} onClick={() => setCursors((c) => c.slice(0, -1))} icon={<ChevronLeft className="size-3.5" />} />
-            <Button size="sm" variant="ghost" aria-label="Next page" disabled={!nextCursor} onClick={() => setCursors((c) => [...c, nextCursor])} icon={<ChevronRight className="size-3.5" />} />
-          </div>
+      <div className="mt-4 flex items-center justify-between text-[14px] text-fg-2">
+        <span>
+          Page {cursors.length}
+          {rows.length > 0 && ` · ${rows.length} jobs`}
+        </span>
+        <div className="flex gap-1.5">
+          <Button aria-label="Previous page" disabled={cursors.length === 1} onClick={() => setCursors((c) => c.slice(0, -1))} icon={<ChevronLeft className="size-4" />} />
+          <Button aria-label="Next page" disabled={!nextCursor} onClick={() => setCursors((c) => [...c, nextCursor])} icon={<ChevronRight className="size-4" />} />
         </div>
-      </Card>
+      </div>
     </>
+  );
+}
+
+export const TICKET_GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3";
+
+function StatusFilter({ on, onClick, count, children }: { on: boolean; onClick: () => void; count: number; children: React.ReactNode }) {
+  return (
+    <button
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn("inline-flex h-9 items-center gap-2 rounded-[5px] px-3 text-[15px] font-semibold transition-colors", on ? "bg-surface text-fg shadow-[inset_0_-3px_0_var(--fg)]" : "text-fg-2 hover:bg-fg/8", !count && !on && "font-normal")}
+    >
+      {children}
+      <span className="text-[14px] font-normal text-muted tabular-nums">{count}</span>
+    </button>
   );
 }
 
 function Chip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded border border-line bg-surface-2 py-0.5 pr-1 pl-2 font-mono text-[11.5px]">
+    <span className="inline-flex items-center gap-1 rounded-[4px] bg-surface py-1 pr-1.5 pl-2.5 font-mono text-[14px]">
       {label}
       <button onClick={onClear} aria-label={`Remove ${label}`} className="rounded p-0.5 text-muted hover:text-fg">
         <X className="size-3" />
@@ -242,12 +276,13 @@ function JobRow({ job: j, checked, onCheck, onOpen }: { job: Job; checked: boole
         <input type="checkbox" aria-label={`Select job ${shortId(j.id)}`} checked={checked} onChange={onCheck} />
       </Td>
       <Td className="max-sm:whitespace-normal">
-        <Link to={`/app/jobs/${j.id}`} onClick={(e) => e.stopPropagation()} className="font-mono text-[12.5px] font-medium hover:text-accent-text">
+        <StockChip name={j.name} className="mr-3 size-8 align-middle" />
+        <Link to={`/app/jobs/${j.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold hover:text-accent-text">
           {j.name}
         </Link>
-        <span className="ml-2 font-mono text-[11.5px] text-muted">{shortId(j.id)}</span>
-        {j.workflow && <span className="ml-2 rounded border border-line px-1 font-mono text-[11px] text-muted max-sm:hidden">step {j.workflow.stepKey}</span>}
-        <div className="mt-1 flex items-center gap-2 text-[12px] text-muted sm:hidden">
+        <span className="ml-2 font-mono text-[12.5px] text-muted">{shortId(j.id)}</span>
+        {j.workflow && <span className="ml-2 rounded border border-line px-1 font-mono text-[12px] text-muted max-sm:hidden">step {j.workflow.stepKey}</span>}
+        <div className="mt-1 flex items-center gap-2 text-[13px] text-muted sm:hidden">
           <StatusBadge status={j.status} />
           {duration(j.durationMs)} · {timeAgo(j.createdAt)}
         </div>
@@ -258,13 +293,13 @@ function JobRow({ job: j, checked, onCheck, onOpen }: { job: Job; checked: boole
       <Td className="max-md:hidden">
         <PriorityBadge priority={j.priority} />
       </Td>
-      <Td className={cn("text-right text-[12.5px] max-sm:hidden", j.attempts > 1 ? "text-warn" : "text-fg-2")}>
+      <Td className={cn("text-right text-[13.5px] max-sm:hidden", j.attempts > 1 ? "text-warn" : "text-fg-2")}>
         {j.attempts}/{j.maxAttempts}
       </Td>
-      <Td className="text-right text-[12.5px] text-fg-2 max-sm:hidden">{duration(j.durationMs)}</Td>
+      <Td className="text-right text-[13.5px] text-fg-2 max-sm:hidden">{duration(j.durationMs)}</Td>
       <Td className="text-fg-2 max-sm:hidden" title={new Date(j.createdAt).toLocaleString()}>
         {timeAgo(j.createdAt)}
-        {j.status === "QUEUED" && new Date(j.availableAt) > new Date() && <span className="ml-1.5 text-[11.5px] text-sched">runs {timeAgo(j.availableAt)}</span>}
+        {j.status === "QUEUED" && new Date(j.availableAt) > new Date() && <span className="ml-1.5 text-[12.5px] text-sched">runs {timeAgo(j.availableAt)}</span>}
       </Td>
     </Tr>
   );

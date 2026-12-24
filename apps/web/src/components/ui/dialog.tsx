@@ -23,21 +23,21 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className={cn("m-auto w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface p-0 text-fg shadow-pop backdrop:bg-[rgb(10_12_16/0.45)]", wide ? "max-w-3xl" : "max-w-lg", className)}
+      className={cn("m-auto w-[calc(100vw-1.5rem)] rounded-[8px] bg-surface p-0 text-fg shadow-pop backdrop:bg-[rgb(59_13_28/0.62)]", wide ? "max-w-3xl" : "max-w-lg", className)}
     >
       {open && (
         <div className="flex max-h-[min(85vh,calc(100dvh-1.5rem))] flex-col">
-          <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <header className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
-              {description && <p className="mt-0.5 text-[13px] text-muted">{description}</p>}
+              <h2 className="display text-[24px]">{title}</h2>
+              {description && <p className="mt-1.5 text-[15px] text-muted">{description}</p>}
             </div>
             <button onClick={onClose} aria-label="Close" className="-m-1 rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-fg">
               <X className="size-4" />
             </button>
           </header>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2/40 px-5 py-3">{footer}</footer>}
+          <div className="overflow-y-auto px-6 py-3">{children}</div>
+          {footer && <footer className="flex flex-wrap justify-end gap-2 bg-surface-2 px-6 py-4">{footer}</footer>}
         </div>
       )}
     </dialog>
@@ -75,9 +75,9 @@ export function ConfirmHost() {
           </span>
         )}
         <div className="min-w-0 flex-1 space-y-3">
-          {req?.description && <p className="text-[13px] leading-relaxed text-fg-2">{req.description}</p>}
+          {req?.description && <p className="text-[14px] leading-relaxed text-fg-2">{req.description}</p>}
           {req?.typeToConfirm && (
-            <label className="block space-y-1.5 text-[12.5px] text-fg-2">
+            <label className="block space-y-1.5 text-[13.5px] text-fg-2">
               <span>
                 Type <span className="font-mono font-medium text-fg">{req.typeToConfirm}</span> to confirm
               </span>

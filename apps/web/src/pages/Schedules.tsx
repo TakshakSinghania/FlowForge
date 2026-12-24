@@ -4,6 +4,7 @@ import { CalendarClock, Pause, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { PageHeader } from "@/components/layout/AppShell";
+import { StockChip } from "@/components/ticket";
 import { Button } from "@/components/ui/button";
 import { Mono } from "@/components/ui/code";
 import { Dialog } from "@/components/ui/dialog";
@@ -82,24 +83,25 @@ export default function Schedules() {
               {rows.map((s) => (
                 <Tr key={s.id} className={s.paused ? "opacity-60" : undefined}>
                   <Td>
-                    <span className="font-medium">{s.name}</span>
-                    {s.paused && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted">paused</span>}
+                    <span className="subhead text-[19px]">{s.name}</span>
+                    {s.paused && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[12px] text-muted">paused</span>}
                   </Td>
                   <Td>
                     <Mono>{s.cronExpression}</Mono>
-                    <span className="ml-1.5 text-[11.5px] text-muted">{s.timezone}</span>
+                    <span className="ml-1.5 text-[12.5px] text-muted">{s.timezone}</span>
                   </Td>
                   <Td>
-                    <Link to={`/app/jobs?name=${encodeURIComponent(s.jobName)}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                    <StockChip name={s.jobName} className="mr-3 size-8 align-middle" />
+                    <Link to={`/app/jobs?name=${encodeURIComponent(s.jobName)}`} className="font-semibold hover:text-accent-text">
                       {s.jobName}
                     </Link>
                     <span className="ml-2">
                       <PriorityBadge priority={s.priority} />
                     </span>
                   </Td>
-                  <Td title={s.upcoming.map((u) => dateTime(u)).join("\n")}>{s.paused ? <span className="text-muted">—</span> : <>{timeAgo(s.nextRunAt)} <span className="text-[11.5px] text-muted">{dateTime(s.nextRunAt)}</span></>}</Td>
+                  <Td title={s.upcoming.map((u) => dateTime(u)).join("\n")}>{s.paused ? <span className="text-muted">—</span> : <>{timeAgo(s.nextRunAt)} <span className="text-[12.5px] text-muted">{dateTime(s.nextRunAt)}</span></>}</Td>
                   <Td className="text-fg-2">{timeAgo(s.lastRunAt)}</Td>
-                  <Td className="text-[12px] text-muted">{s.missedPolicy === "RUN_ONCE" ? "run once" : "skip"}</Td>
+                  <Td className="text-[13px] text-muted">{s.missedPolicy === "RUN_ONCE" ? "run once" : "skip"}</Td>
                   <Td className="text-right">
                     <div className="inline-flex gap-1">
                       <Button size="sm" variant="ghost" aria-label={s.paused ? `Resume ${s.name}` : `Pause ${s.name}`} icon={s.paused ? <Play className="size-3.5" /> : <Pause className="size-3.5" />} loading={toggle.isPending && toggle.variables?.id === s.id} onClick={() => toggle.mutate(s)} />
@@ -114,13 +116,13 @@ export default function Schedules() {
         )}
       </Card>
 
-      <Card title="Delayed jobs" padded={false} className="mt-4" actions={<span className="text-[12px] text-muted">one-time jobs waiting for their run time</span>}>
+      <Card title="Delayed jobs" padded={false} className="mt-4" actions={<span className="text-[13px] text-muted">one-time jobs waiting for their run time</span>}>
         {delayed.error ? (
           <ErrorState error={delayed.error} />
         ) : !delayed.data ? (
           <Skeleton className="m-4 h-16" />
         ) : delayed.data.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13px] text-muted">No delayed jobs. Submit a job with a delay or runAt to see it here.</p>
+          <p className="px-4 py-8 text-center text-[14px] text-muted">No delayed jobs. Submit a job with a delay or runAt to see it here.</p>
         ) : (
           <Table>
             <thead>
@@ -136,10 +138,11 @@ export default function Schedules() {
               {delayed.data.map((j) => (
                 <Tr key={j.id}>
                   <Td>
-                    <Link to={`/app/jobs/${j.id}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                    <StockChip name={j.name} className="mr-3 size-8 align-middle" />
+                    <Link to={`/app/jobs/${j.id}`} className="font-semibold hover:text-accent-text">
                       {j.name}
                     </Link>
-                    <span className="ml-2 font-mono text-[11.5px] text-muted">{shortId(j.id)}</span>
+                    <span className="ml-2 font-mono text-[12.5px] text-muted">{shortId(j.id)}</span>
                   </Td>
                   <Td>
                     <StatusBadge status={j.status} />
@@ -148,7 +151,7 @@ export default function Schedules() {
                     <PriorityBadge priority={j.priority} />
                   </Td>
                   <Td>
-                    {timeAgo(j.availableAt)} <span className="text-[11.5px] text-muted">{dateTime(j.availableAt)}</span>
+                    {timeAgo(j.availableAt)} <span className="text-[12.5px] text-muted">{dateTime(j.availableAt)}</span>
                   </Td>
                   <Td className="text-fg-2">{timeAgo(j.createdAt)}</Td>
                 </Tr>
@@ -258,21 +261,21 @@ function ScheduleDialog({ schedule, onClose }: { schedule: Schedule | null; onCl
         </Field>
         <div className="flex flex-wrap gap-1.5 sm:col-span-2">
           {PRESETS.map((p) => (
-            <button key={p.cron} type="button" onClick={() => set({ cronExpression: p.cron })} className="rounded border border-line px-2 py-0.5 text-[12px] text-fg-2 hover:border-line-strong hover:text-fg">
+            <button key={p.cron} type="button" onClick={() => set({ cronExpression: p.cron })} className="rounded border border-line px-2 py-0.5 text-[13px] text-fg-2 hover:border-line-strong hover:text-fg">
               {p.label}
             </button>
           ))}
         </div>
         <div className="rounded-md border border-line bg-surface-2/60 p-3 sm:col-span-2">
-          <p className="mb-1.5 text-[12px] font-medium text-fg-2">Next runs ({form.timezone})</p>
+          <p className="mb-1.5 text-[13px] font-medium text-fg-2">Next runs ({form.timezone})</p>
           {preview.data ? (
-            <ol className="grid gap-0.5 font-mono text-[12px] text-fg-2 sm:grid-cols-2">
+            <ol className="grid gap-0.5 font-mono text-[13px] text-fg-2 sm:grid-cols-2">
               {preview.data.upcoming.map((u) => (
                 <li key={u}>{new Date(u).toLocaleString("en", { timeZone: form.timezone, weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</li>
               ))}
             </ol>
           ) : (
-            <p className="text-[12px] text-muted">{preview.error ? "Fix the expression to see upcoming runs." : "Calculating…"}</p>
+            <p className="text-[13px] text-muted">{preview.error ? "Fix the expression to see upcoming runs." : "Calculating…"}</p>
           )}
         </div>
         <div className="sm:col-span-2">

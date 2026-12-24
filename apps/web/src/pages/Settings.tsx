@@ -14,7 +14,7 @@ import { del, errorMessage, patch, post } from "@/lib/api";
 import { dateTime, timeAgo } from "@/lib/format";
 import { useApiKeys, useAuditLog, useMe, useProject } from "@/lib/queries";
 import type { ApiKey, Project } from "@/lib/types";
-import { type Theme, toast, useUi } from "@/store/ui";
+import { toast, useUi } from "@/store/ui";
 
 type Tab = "project" | "keys" | "account" | "audit";
 
@@ -92,7 +92,7 @@ function ApiKeys({ projectId, canManage }: { projectId: string | null; canManage
         )
       }
     >
-      <p className="border-b border-line px-4 py-3 text-[12.5px] text-muted">
+      <p className="px-5 pb-4 text-[15px] text-fg-2">
         Keys authenticate the SDK and REST API for this project only. Send as <Mono>Authorization: Bearer ff_live_…</Mono>. Only a hash is stored, so the secret is shown once.
       </p>
       {keys.error ? (
@@ -117,7 +117,7 @@ function ApiKeys({ projectId, canManage }: { projectId: string | null; canManage
               <Tr key={k.id} className={k.revokedAt ? "opacity-55" : undefined}>
                 <Td className="font-medium">
                   {k.name}
-                  {k.revokedAt && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[11px] font-normal text-muted">revoked</span>}
+                  {k.revokedAt && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-[12px] font-normal text-muted">revoked</span>}
                 </Td>
                 <Td>
                   <Mono className="text-fg-2">{k.prefix}…</Mono>
@@ -163,12 +163,12 @@ function ApiKeys({ projectId, canManage }: { projectId: string | null; canManage
       >
         {secret ? (
           <div className="space-y-3">
-            <div className="flex items-start gap-2 rounded-md border border-warn/30 bg-warn/5 p-3 text-[12.5px]">
+            <div className="flex items-start gap-2 rounded-md border border-warn/30 bg-warn/5 p-3 text-[13.5px]">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" />
               This is the only time the full key is shown. Store it in a secret manager or your <Mono>.env</Mono>.
             </div>
             <div className="flex items-center gap-2 rounded-md border border-line bg-surface-2 p-2.5">
-              <code className="min-w-0 flex-1 font-mono text-[12.5px] break-all">{secret}</code>
+              <code className="min-w-0 flex-1 font-mono text-[13.5px] break-all">{secret}</code>
               <CopyButton value={secret} label="Copy API key" />
             </div>
             <CodeBlock lang="shell" code={`export FLOWFORGE_API_KEY=${secret}`} />
@@ -235,7 +235,7 @@ function ProjectSettings({ project, canManage }: { project: Project & { stats: {
             Save
           </Button>
         </form>
-        <dl className="mt-4 grid max-w-md grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
+        <dl className="mt-4 grid max-w-md grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13.5px]">
           <dt className="text-muted">Project ID</dt>
           <dd className="flex items-center gap-1 font-mono">
             {project.id} <CopyButton value={project.id} label="Copy project ID" />
@@ -248,7 +248,7 @@ function ProjectSettings({ project, canManage }: { project: Project & { stats: {
       </Card>
       {project.role === "OWNER" && (
         <Card title={<span className="text-err">Danger zone</span>} className="border-err/30">
-          <p className="text-[13px] text-fg-2">
+          <p className="text-[14px] text-fg-2">
             Deleting <strong>{project.name}</strong> removes its {project.stats.totalJobs.toLocaleString()} jobs, workflows, schedules and API keys. This cannot be undone.
           </p>
           <div className="mt-3 flex max-w-md items-end gap-2">
@@ -331,17 +331,12 @@ function Account() {
           </div>
         </form>
       </Card>
-      <Card title="Appearance">
-        <Segmented<Theme>
-          label="Theme"
-          value={theme}
-          onChange={setTheme}
-          options={[
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-            { value: "system", label: "System" },
-          ]}
-        />
+      <Card title="Light and dark">
+        <p className="max-w-[60ch] text-[15px] text-fg-2">Pull the cord on the lamp in the side panel to switch the lights on or off.</p>
+        <label className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold">
+          <input type="checkbox" className="size-[17px]!" checked={theme === "system"} onChange={(e) => setTheme(e.target.checked ? "system" : document.documentElement.classList.contains("dark") ? "dark" : "light")} />
+          Follow my computer’s setting instead
+        </label>
       </Card>
     </>
   );
@@ -350,13 +345,13 @@ function Account() {
 function AuditLog({ projectId }: { projectId: string | null }) {
   const log = useAuditLog(projectId, true);
   return (
-    <Card title="Audit log" padded={false} actions={<span className="text-[12px] text-muted">last 100 events</span>}>
+    <Card title="Audit log" padded={false} actions={<span className="text-[13px] text-muted">last 100 events</span>}>
       {log.error ? (
         <ErrorState error={log.error} retry={() => log.refetch()} />
       ) : !log.data ? (
         <Skeleton className="m-4 h-32" />
       ) : log.data.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[13px] text-muted">No events yet.</p>
+        <p className="px-4 py-8 text-center text-[14px] text-muted">No events yet.</p>
       ) : (
         <Table>
           <thead>
@@ -376,8 +371,8 @@ function AuditLog({ projectId }: { projectId: string | null }) {
                 <Td>
                   <Mono>{e.action}</Mono>
                 </Td>
-                <Td className="text-[12.5px] text-fg-2">{e.actorType.toLowerCase().replace("_", " ")}</Td>
-                <Td className="max-w-[280px] truncate font-mono text-[12px] text-muted">
+                <Td className="text-[13.5px] text-fg-2">{e.actorType.toLowerCase().replace("_", " ")}</Td>
+                <Td className="max-w-[280px] truncate font-mono text-[13px] text-muted">
                   {e.targetType ? `${e.targetType}:${e.targetId?.slice(0, 8)}` : "—"}
                   {e.metadata && ` ${JSON.stringify(e.metadata)}`}
                 </Td>

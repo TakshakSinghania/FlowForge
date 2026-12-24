@@ -88,9 +88,9 @@ function NotFound() {
   return (
     <div className="grid min-h-screen place-items-center px-6 text-center">
       <div>
-        <p className="font-mono text-[13px] text-muted">404</p>
-        <h1 className="mt-2 text-xl font-semibold">This page doesn’t exist</h1>
-        <a href="/" className="mt-4 inline-block text-[13px] text-accent-text hover:underline">
+        <p className="font-mono text-[14px] text-muted">404</p>
+        <h1 className="display mt-2 text-[40px]">This page doesn’t exist</h1>
+        <a href="/" className="mt-4 inline-block text-[14px] text-accent-text hover:underline">
           Back to FlowForge
         </a>
       </div>

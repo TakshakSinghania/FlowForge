@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { Glyph, Punches, Rosette, Stamp, stockOf, ticketState } from "@/components/ticket";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { CopyButton, JsonView, Mono } from "@/components/ui/code";
@@ -40,6 +41,19 @@ export default function JobDetail() {
   const job = useJob(id);
   const action = useJobAction();
   const navigate = useNavigate();
+  const act = async (a: "cancel" | "retry" | "archive" | "delete") => {
+    if (
+      a === "delete" &&
+      !(await confirmAction({
+        title: "Delete this job?",
+        description: "The job, its executions and its logs are removed permanently. This cannot be undone.",
+        confirmLabel: "Delete job",
+        tone: "danger",
+      }))
+    )
+      return;
+    action.mutate({ id, action: a }, { onSuccess: () => a === "delete" && navigate("/app/jobs") });
+  };
 
   if (job.error)
     return (
@@ -51,7 +65,7 @@ export default function JobDetail() {
             action={
               <Link
                 to="/app/jobs"
-                className="text-[13px] text-accent-text hover:underline"
+                className="text-[14px] text-accent-text hover:underline"
               >
                 Back to jobs
               </Link>
@@ -74,59 +88,23 @@ export default function JobDetail() {
   const j = job.data;
   const busy = (a: string) =>
     action.isPending && action.variables?.action === a;
-  const act = async (a: "cancel" | "retry" | "archive" | "delete") => {
-    if (
-      a === "delete" &&
-      !(await confirmAction({
-        title: "Delete this job?",
-        description:
-          "The job, its executions and its logs are removed permanently. This cannot be undone.",
-        confirmLabel: "Delete job",
-        tone: "danger",
-      }))
-    )
-      return;
-    action.mutate(
-      { id: j.id, action: a },
-      { onSuccess: () => a === "delete" && navigate("/app/jobs") },
-    );
-  };
 
   return (
     <>
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-3 flex items-center gap-1 text-[12.5px] text-muted"
-      >
-        <Link to="/app/jobs" className="hover:text-fg">
-          Jobs
-        </Link>
-        <ChevronRight className="size-3.5" aria-hidden />
-        <Link
-          to={`/app/jobs?name=${encodeURIComponent(j.name)}`}
-          className="font-mono hover:text-fg"
-        >
-          {j.name}
-        </Link>
-        <ChevronRight className="size-3.5" aria-hidden />
-        <span className="font-mono text-fg-2" aria-current="page">
-          {shortId(j.id)}
-        </span>
-      </nav>
-      <header className="animate-enter mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-mono text-[20px] font-semibold tracking-[-0.01em] break-all">
-              {j.name}
-            </h1>
-            <StatusBadge status={j.status} />
-            <PriorityBadge priority={j.priority} />
-          </div>
-          <p className="mt-1.5 flex items-center gap-1 font-mono text-[12px] text-muted">
-            <span className="break-all">{j.id}</span>
-            <CopyButton value={j.id} label="Copy job ID" />
-          </p>
-        </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-1 text-[15px] text-fg-2">
+          <Link to="/app/jobs" className="hover:text-fg hover:underline">
+            Jobs
+          </Link>
+          <ChevronRight className="size-4" aria-hidden />
+          <Link to={`/app/jobs?name=${encodeURIComponent(j.name)}`} className="hover:text-fg hover:underline">
+            {j.name}
+          </Link>
+          <ChevronRight className="size-4" aria-hidden />
+          <span className="font-mono" aria-current="page">
+            {shortId(j.id)}
+          </span>
+        </nav>
         <div className="flex flex-wrap gap-2">
           {RETRYABLE.includes(j.status) && (
             <Button
@@ -168,30 +146,59 @@ export default function JobDetail() {
             </Button>
           )}
         </div>
-      </header>
+      </div>
 
-      <Lifecycle job={j} />
+      <header
+        data-stock={stockOf(j.name)}
+        {...ticketState(j.status)}
+        className="ticket ticket-hero animate-enter mb-6 flex"
+      >
+        <Rosette id={j.id} className="pointer-events-none absolute -top-24 -right-20 size-[280px] opacity-[0.28] sm:size-[440px] [&_path]:[stroke-width:0.28]" />
+        <div className="flex w-(--stub) shrink-0 flex-col items-center py-6">
+          <Glyph name={j.name} className="size-9 sm:size-16" />
+        </div>
+        <div className="relative min-w-0 flex-1 py-6 pr-6 pl-5 sm:pr-9 sm:pl-8">
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0">
+              <h1 className="display text-[clamp(26px,4.4vw,52px)] [overflow-wrap:anywhere]">{j.name}</h1>
+              <p className="mt-2 flex flex-wrap items-center gap-x-1 text-[14px] text-fg-2">
+                <span className="font-mono break-all">{j.id}</span>
+                <CopyButton value={j.id} label="Copy job ID" />
+              </p>
+            </div>
+            <Stamp status={j.status} className="mt-1 mr-2 border-[3px]! px-3! pt-2! pb-1.5! text-[clamp(18px,2.4vw,28px)]!" />
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px]">
+            <Punches used={j.attempts} max={j.maxAttempts} className="[&_.sr-only]:not-sr-only [&_*]:text-[15px]" />
+            <span className="flex items-center gap-1.5">
+              <PriorityBadge priority={j.priority} /> priority
+            </span>
+            {j.durationMs != null && <span className="font-bold">ran {duration(j.durationMs)}</span>}
+          </div>
+          <Lifecycle job={j} />
+        </div>
+      </header>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-4">
           {j.error && (
             <section
               role="alert"
-              className="overflow-hidden rounded-lg border border-err/30 bg-surface"
+              className="overflow-hidden rounded-[6px] bg-surface shadow-[inset_0_0_0_2px_var(--err)]"
             >
-              <div className="flex gap-3 border-b border-err/20 bg-err/[0.06] px-4 py-3">
+              <div className="flex gap-3 bg-err/10 px-5 py-4">
                 <AlertOctagon
-                  className="mt-0.5 size-4 shrink-0 text-err"
+                  className="mt-0.5 size-5 shrink-0 text-err"
                   aria-hidden
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-medium break-words">
-                    <span className="mr-2 rounded bg-err/10 px-1.5 py-0.5 font-mono text-[11.5px] text-err">
+                  <p className="text-[16px] font-bold break-words">
+                    <span className="mr-2 font-mono text-[14px] text-err">
                       {j.error.code}
-                    </span>
+                    </span>{" "}
                     {j.error.message}
                   </p>
-                  <p className="mt-1 text-[12px] text-muted">
+                  <p className="mt-1 text-[13px] text-muted">
                     {j.status === "DEAD_LETTERED"
                       ? `Retries exhausted after ${j.attempts} attempts.`
                       : j.error.retryable
@@ -208,10 +215,10 @@ export default function JobDetail() {
               </div>
               {j.error.stack && (
                 <details className="group px-4 py-2">
-                  <summary className="cursor-pointer py-1 text-[12px] text-muted select-none hover:text-fg">
+                  <summary className="cursor-pointer py-1 text-[13px] text-muted select-none hover:text-fg">
                     Stack trace
                   </summary>
-                  <pre className="mt-1 mb-2 max-h-64 overflow-auto rounded-md bg-surface-2/60 p-3 font-mono text-[11.5px] leading-relaxed text-fg-2">
+                  <pre className="mt-1 mb-2 max-h-64 overflow-auto rounded-md bg-surface-2/60 p-3 font-mono text-[12.5px] leading-relaxed text-fg-2">
                     {j.error.stack}
                   </pre>
                 </details>
@@ -261,7 +268,7 @@ export default function JobDetail() {
 
         <aside className="space-y-4">
           <Card title="Details">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[12.5px]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13.5px]">
               <Meta label="Attempts">
                 {j.attempts} of {j.maxAttempts}{" "}
                 <span className="text-muted">({j.attemptsRemaining} left)</span>
@@ -314,10 +321,10 @@ export default function JobDetail() {
           {j.workflow && (
             <Link
               to={`/app/workflows/${j.workflow.id}`}
-              className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+              className="flex items-center gap-3 rounded-[6px] bg-surface p-5 transition-colors hover:bg-surface-2"
             >
               <GitBranch className="size-4 text-muted" />
-              <div className="text-[12.5px]">
+              <div className="text-[13.5px]">
                 <p className="font-medium">Part of a workflow</p>
                 <p className="text-muted">
                   step <span className="font-mono">{j.workflow.stepKey}</span> ·{" "}
@@ -356,33 +363,33 @@ function Timeline({
     <Card
       title="Execution history"
       actions={
-        <span className="text-[12px] text-muted">
+        <span className="text-[13px] text-muted">
           {executions.length} attempt{executions.length === 1 ? "" : "s"}
         </span>
       }
     >
       {executions.length === 0 ? (
-        <p className="py-4 text-center text-[13px] text-muted">
+        <p className="py-4 text-center text-[14px] text-muted">
           {job.status === "QUEUED" || job.status === "CREATED"
             ? "Waiting for a worker."
             : "No attempts recorded."}
         </p>
       ) : (
-        <ol className="relative space-y-4 pl-5 before:absolute before:top-1.5 before:bottom-1.5 before:left-[5px] before:w-px before:bg-line">
+        <ol className="relative space-y-5 pl-6 before:absolute before:top-1.5 before:bottom-1.5 before:left-[8px] before:w-0.5 before:bg-line">
           {executions.map((e) => (
             <li key={e.id} className="relative">
               <span
                 className={cn(
-                  "absolute top-1.5 -left-5 size-[11px] rounded-full border-2 border-surface",
+                  "absolute top-1.5 -left-[22px] size-[15px] rounded-full border-[3px] border-surface",
                   TONE_BG[statusInfo(e.status).tone],
                 )}
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-[13px] font-medium">
+                <span className="text-[16px] font-bold">
                   Attempt {e.attempt}
                 </span>
                 <StatusBadge status={e.status} />
-                <span className="text-[12px] text-muted">
+                <span className="text-[13px] text-muted">
                   {dateTime(e.startedAt)} ·{" "}
                   {e.durationMs != null ? duration(e.durationMs) : "running"}
                   {e.queueLatencyMs != null &&
@@ -401,22 +408,22 @@ function Timeline({
                 </span>
               </div>
               {e.error && (
-                <p className="mt-1 text-[12.5px]">
+                <p className="mt-1 text-[13.5px]">
                   <span className="font-mono text-err">{e.error.code}</span>{" "}
                   <span className="text-fg-2">{e.error.message}</span>
                 </p>
               )}
               {e.retryReason && !e.error && (
-                <p className="mt-0.5 text-[12px] text-muted">{e.retryReason}</p>
+                <p className="mt-0.5 text-[13px] text-muted">{e.retryReason}</p>
               )}
               {e.nextRetryAt &&
                 (new Date(e.nextRetryAt) > new Date() ? (
-                  <p className="mt-0.5 text-[12px] text-warn">
+                  <p className="mt-0.5 text-[13px] text-warn">
                     Next attempt {timeAgo(e.nextRetryAt)} (
                     {dateTime(e.nextRetryAt)})
                   </p>
                 ) : (
-                  <p className="mt-0.5 text-[12px] text-muted">
+                  <p className="mt-0.5 text-[13px] text-muted">
                     Retry scheduled after backoff for {dateTime(e.nextRetryAt)}
                   </p>
                 ))}
@@ -454,7 +461,7 @@ function Logs({ job }: { job: Detail }) {
         <>
           <Select
             aria-label="Attempt"
-            className="h-7 w-32 text-[12px]"
+            className="w-36"
             value={executionId}
             onChange={(e) => setExecutionId(e.target.value)}
           >
@@ -485,14 +492,14 @@ function Logs({ job }: { job: Detail }) {
       ) : !logs.data ? (
         <Skeleton className="m-4 h-24" />
       ) : logs.data.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[13px] text-muted">
+        <p className="px-4 py-8 text-center text-[14px] text-muted">
           No log lines
           {level !== "all" || executionId ? " match this filter" : " yet"}.
         </p>
       ) : (
-        <div className="max-h-[420px] overflow-auto bg-surface-2/50 py-2 font-mono text-[12px] leading-[1.7]">
+        <div className="max-h-[420px] overflow-auto bg-surface-2 py-2 font-mono text-[13px] leading-[1.7]">
           {logs.data.map((l) => (
-            <div key={l.id} className="flex gap-3 px-4 hover:bg-surface-2">
+            <div key={l.id} className="flex gap-3 px-5 hover:bg-line">
               <span className="shrink-0 text-muted">
                 {new Date(l.createdAt).toLocaleTimeString("en", {
                   hour12: false,
@@ -558,64 +565,37 @@ function Lifecycle({ job: j }: { job: Detail }) {
       gapLabel: "ran",
     },
   ];
-  const tone = TONE_BG[statusInfo(j.status).tone];
   return (
-    <div className="mb-4">
-      {j.executions.length > 1 && (
-        <p className="eyebrow mb-1.5">
-          Lifecycle · start and finish show attempt {latest?.attempt}
-        </p>
-      )}
-      <ol
-        aria-label="Lifecycle"
-        className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4"
-      >
+    <div className="mt-7">
+      <ol aria-label="Lifecycle" className="grid grid-cols-1 gap-y-4 sm:grid-cols-4">
         {steps.map((st, i) => {
           const done = !!st.at;
           const last = i === steps.length - 1;
           return (
-            <li key={st.label} className="bg-surface px-4 py-3">
-              <div className="flex items-center gap-2">
+            <li key={st.label} className="relative max-sm:pl-6">
+              {/* the line to the next stop: solid once travelled */}
+              {!last && (
                 <span
-                  className={cn(
-                    "size-2 rounded-full",
-                    done ? (last ? tone : "bg-fg-2") : "bg-line-strong",
-                  )}
                   aria-hidden
+                  className={cn("absolute border-ink max-sm:top-3 max-sm:-bottom-7 max-sm:left-[6px] max-sm:border-l-2 sm:top-[6px] sm:right-0 sm:left-0 sm:border-t-2", !steps[i + 1]!.at && "border-dashed opacity-50")}
                 />
-                <span
-                  className={cn(
-                    "text-[12px] font-medium",
-                    done ? "text-fg" : "text-muted",
-                  )}
-                >
-                  {st.label}
-                </span>
-                {st.gap != null && done && i > 0 && (
-                  <span className="ml-auto text-[11.5px] text-muted tabular-nums">
-                    {st.gapLabel ? `${st.gapLabel} ` : "+"}
-                    {duration(st.gap)}
-                  </span>
-                )}
-              </div>
-              <p
-                className="mt-1 text-[12.5px] text-fg-2 tabular-nums"
-                title={st.at ? new Date(st.at).toLocaleString() : undefined}
-              >
-                {st.at ? (
-                  dateTime(st.at)
-                ) : (
-                  <span className="text-muted">
-                    {last && CANCELLABLE.includes(j.status)
-                      ? "in progress"
-                      : "—"}
-                  </span>
-                )}
+              )}
+              <span aria-hidden className={cn("size-[14px] rounded-full border-2 border-ink max-sm:absolute max-sm:top-1 max-sm:left-0 sm:relative sm:block", done ? "bg-ink" : "bg-stock")} />
+              <p className="text-[16px] font-bold sm:mt-2.5">{st.label}</p>
+              <p className="text-[14px] text-fg-2 tabular-nums" title={st.at ? new Date(st.at).toLocaleString() : undefined}>
+                {st.at ? dateTime(st.at) : last && CANCELLABLE.includes(j.status) ? "in progress" : "—"}
               </p>
+              {st.gap != null && done && i > 0 && (
+                <p className="text-[14px] text-fg-2 tabular-nums">
+                  {st.gapLabel ? `${st.gapLabel} ` : "+"}
+                  {duration(st.gap)}
+                </p>
+              )}
             </li>
           );
         })}
       </ol>
+      {j.executions.length > 1 && <p className="mt-3 text-[14px] text-fg-2">Start and finish times are for attempt {latest?.attempt}.</p>}
     </div>
   );
 }

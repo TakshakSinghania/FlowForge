@@ -6,6 +6,7 @@ import { Login, Register } from "./Auth";
 import Dashboard from "./Dashboard";
 import JobDetail from "./JobDetail";
 import Jobs from "./Jobs";
+import Queues from "./Queues";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -56,6 +57,31 @@ describe("dashboard", () => {
     // an unhealthy worker outranks everything else in the health banner
     expect(within(screen.getByRole("region", { name: "System health" })).getByText("Degraded")).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "email.send" })).toHaveAttribute("href", "/app/jobs?name=email.send");
+  });
+});
+
+describe("queues", () => {
+  it("shows a retry in backoff under Delayed, where it is counted", async () => {
+    const backoff = job({ name: "data.sync", status: "RETRYING", availableAt: new Date(Date.now() + 60_000).toISOString() });
+    mockApi({
+      "GET /analytics/overview": {
+        range: "24h",
+        jobs: { total: 1, byStatus: {}, completed: 0, failed: 0, successRate: null },
+        active: { total: 1, running: 0, queued: 0, retrying: 1 },
+        queue: { projectReady: 0, projectDelayed: 1, globalReady: 0, globalDelayed: 1 },
+        executions: { succeeded: 0, failed: 1, avgDurationMs: null, p95DurationMs: null, avgQueueLatencyMs: null, p95QueueLatencyMs: null },
+        workers: { online: 1, unhealthy: 0, capacity: 8, busySlots: 0 },
+      },
+      "GET /analytics/jobs": { bucket: "30 minutes", series: [], byName: [] },
+      "GET /schedules/delayed-jobs": [],
+      "GET /jobs": ({ url }: { url: URL }) => reply(200, { data: url.searchParams.get("status")?.includes("RETRYING") ? [backoff] : [], meta: { nextCursor: null } }),
+      "GET /workers": [],
+      "GET /catalog": [],
+    });
+    renderAt("/app/queues", [{ path: "/app/queues", element: <Queues /> }]);
+    expect(await screen.findByRole("link", { name: /^data\.sync .*retrying$/ })).toBeInTheDocument();
+    expect(screen.queryByText("Nothing set for later")).not.toBeInTheDocument();
+    expect(screen.getByText("The line is empty")).toBeInTheDocument();
   });
 });
 

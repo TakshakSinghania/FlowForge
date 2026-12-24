@@ -25,7 +25,7 @@
 > rebuildable dispatch index, and a **realtime dashboard** shows queues, workers and every job's lifecycle.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="FlowForge overview dashboard: system health banner, key metrics, throughput chart and job outcomes" width="100%">
+  <img src="docs/screenshots/dashboard.png" alt="FlowForge overview dashboard: system health headline, success rate, jobs submitted, in flight and workers online, above the latest job tickets" width="100%">
   <br>
   <sub><b>Overview.</b> System health, throughput, latency and job outcomes for one project, updated live.</sub>
 </p>
@@ -250,18 +250,18 @@ without charging an attempt. A hard kill is also safe: the reaper recovers the j
 The dashboard is a single-page React app served separately from the API. Every number comes from the live
 API, and Socket.IO events tell it which queries to refetch. It has light and dark themes, keyboard-accessible
 menus and dialogs, and layouts down to 375 px. The screenshots below were captured from a local stack running
-real traffic with [`scripts/screenshots.ts`](scripts/screenshots.ts); the machine's hostname is masked.
+demo traffic with [`scripts/screenshots.ts`](scripts/screenshots.ts); the machine's hostname is replaced with `node-a`.
 
 ### Monitoring
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/queues.png" alt="Queues page: delayed, ready, running and finished pipeline with per-job-type failure rates" width="100%">
+      <img src="docs/screenshots/queues.png" alt="Queues page: job tickets standing in the delayed, ready, running and finished stages, with failure rates per job type" width="100%">
       <br><sub><b>Queues.</b> The dispatch pipeline (delayed → ready → running → finished) and failure rate and run time per job type.</sub>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/workers.png" alt="Workers page: live worker count, busy slots, unhealthy count and the fleet table" width="100%">
+      <img src="docs/screenshots/workers.png" alt="Workers page: live worker count, busy slots, unhealthy count, and a worker holding the tickets it is running" width="100%">
       <br><sub><b>Workers.</b> Live workers, busy slots, heartbeats and lifetime completed and failed counts.</sub>
     </td>
   </tr>
@@ -272,11 +272,11 @@ real traffic with [`scripts/screenshots.ts`](scripts/screenshots.ts); the machin
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/jobs.png" alt="Jobs list with status filters, counts and bulk actions" width="100%">
-      <br><sub><b>Jobs.</b> Status filters with counts, search, bulk retry, cancel, archive and delete.</sub>
+      <img src="docs/screenshots/jobs.png" alt="Jobs page: a wall of colour-coded job tickets with status filters and counts" width="100%">
+      <br><sub><b>Jobs.</b> Every job as a ticket or a list row, with status filters, search, bulk retry, cancel, archive and delete.</sub>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/job-detail.png" alt="Job detail: lifecycle strip, error panel, payload and execution history" width="100%">
+      <img src="docs/screenshots/job-detail.png" alt="Job detail: one large ticket stamped dead-lettered with its lifecycle, then the error, payload and details" width="100%">
       <br><sub><b>Job detail.</b> Lifecycle timing, the error with its code, payload and result, and every attempt.</sub>
     </td>
   </tr>

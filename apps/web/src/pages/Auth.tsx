@@ -2,10 +2,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { TicketPile } from "@/components/sample-tickets";
 import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
-import { StatusDot, TONE_TEXT, statusInfo } from "@/components/ui/status";
 import { ApiError, errorMessage, post } from "@/lib/api";
 
 function PasswordInput({ id, value, onChange, autoComplete, invalid }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; invalid?: boolean }) {
@@ -22,35 +22,21 @@ function PasswordInput({ id, value, onChange, autoComplete, invalid }: { id: str
 
 function AuthLayout({ title, subtitle, children }: { title: string; subtitle: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(0,560px)]">
+    <div className="grid min-h-screen lg:grid-cols-[1fr_minmax(0,50%)]">
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <Logo />
         <div className="m-auto w-full max-w-sm py-12">
-          <h1 className="text-[22px] font-semibold tracking-[-0.015em]">{title}</h1>
-          <p className="mt-1.5 text-[13.5px] text-muted">{subtitle}</p>
+          <h1 className="display text-[clamp(28px,4vw,42px)] [overflow-wrap:anywhere]">{title}</h1>
+          <p className="mt-3 text-[16px] text-fg-2">{subtitle}</p>
           <div className="mt-8">{children}</div>
         </div>
       </div>
-      <aside className="hidden border-l border-line bg-surface lg:flex lg:flex-col lg:justify-center lg:px-14">
-        <p className="eyebrow">Job lifecycle</p>
-        <p className="mt-2 max-w-sm text-[13.5px] text-fg-2">Every job is durable from the moment it is accepted, and has exactly one owner while it runs.</p>
-        <ol className="relative mt-8 space-y-5 before:absolute before:top-2 before:bottom-2 before:left-[3px] before:w-px before:bg-line">
-          {[
-            ["CREATED", "Persisted with its outbox event, atomically"],
-            ["QUEUED", "Dispatched to Redis by the outbox relay"],
-            ["RUNNING", "Claimed under a fenced lease"],
-            ["RETRYING", "Backoff after a transient failure"],
-            ["COMPLETED", "Result recorded once, by the lease holder"],
-          ].map(([s, d]) => (
-            <li key={s} className="relative flex gap-4 pl-0">
-              <StatusDot status={s!} className="mt-[7px]" />
-              <div>
-                <p className={`font-mono text-[12px] font-medium ${TONE_TEXT[statusInfo(s!).tone]}`}>{s}</p>
-                <p className="text-[13px] text-muted">{d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <aside className="floor hidden overflow-hidden [--floor:var(--claret)] lg:flex lg:flex-col lg:justify-center lg:gap-14 lg:px-14">
+        <TicketPile count={3} className="mx-auto" />
+        <div>
+          <p className="display text-[clamp(34px,3.6vw,52px)]">Accepted means saved.</p>
+          <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed">Every job is durable from the moment it is accepted, and has exactly one owner while it runs.</p>
+        </div>
       </aside>
     </div>
   );
@@ -88,11 +74,11 @@ export function Login() {
           <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" invalid={!!error} />
         </Field>
         {error && (
-          <p role="alert" className="rounded-md border border-err/30 bg-err/[0.06] px-3 py-2 text-[13px] text-err">
+          <p role="alert" className="rounded-[5px] bg-err/10 px-3 py-2 text-[14px] text-err">
             {error}
           </p>
         )}
-        <Button type="submit" variant="primary" loading={loading} className="h-9 w-full" disabled={!email || !password}>
+        <Button type="submit" variant="primary" loading={loading} className="h-11 w-full text-[17px]" disabled={!email || !password}>
           Log in
         </Button>
       </form>
@@ -145,11 +131,11 @@ export function Register() {
           <PasswordInput id="password" value={form.password} onChange={set("password")} autoComplete="new-password" invalid={!!errors.password} />
         </Field>
         {errors.form && (
-          <p role="alert" className="rounded-md border border-err/30 bg-err/[0.06] px-3 py-2 text-[13px] text-err">
+          <p role="alert" className="rounded-[5px] bg-err/10 px-3 py-2 text-[14px] text-err">
             {errors.form}
           </p>
         )}
-        <Button type="submit" variant="primary" loading={loading} className="h-9 w-full">
+        <Button type="submit" variant="primary" loading={loading} className="h-11 w-full text-[17px]">
           Create account
         </Button>
       </form>

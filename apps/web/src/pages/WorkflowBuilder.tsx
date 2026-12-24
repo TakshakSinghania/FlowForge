@@ -134,7 +134,7 @@ function Builder({ catalog }: { catalog: CatalogEntry[] }) {
 
   return (
     <>
-      <Link to="/app/workflows" className="mb-3 inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-fg">
+      <Link to="/app/workflows" className="mb-3 inline-flex items-center gap-1 text-[13.5px] text-muted hover:text-fg">
         <ArrowLeft className="size-3.5" /> Workflows
       </Link>
       <PageHeader
@@ -153,8 +153,8 @@ function Builder({ catalog }: { catalog: CatalogEntry[] }) {
             <Input id="wf-name" value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[12.5px] text-muted">Templates:</span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[13.5px] text-muted">Templates:</span>
           {TEMPLATES.map((t) => (
             <Button
               key={t.label}
@@ -190,7 +190,7 @@ function Builder({ catalog }: { catalog: CatalogEntry[] }) {
             onRemoveEdge={(from, to) => update(to, { dependsOn: steps.find((s) => s.key === to)!.dependsOn.filter((d) => d !== from) })}
           />
           {problems.length > 0 && (
-            <ul role="alert" className="mt-3 space-y-1 rounded-md border border-err/30 bg-err/5 p-3 text-[12.5px] text-err">
+            <ul role="alert" className="mt-3 space-y-1 rounded-md border border-err/30 bg-err/5 p-3 text-[13.5px] text-err">
               {problems.map((p) => (
                 <li key={p}>{p}</li>
               ))}
@@ -200,7 +200,7 @@ function Builder({ catalog }: { catalog: CatalogEntry[] }) {
 
         <Card title={sel ? "Step" : "No step selected"} actions={sel && <Button size="sm" variant="danger" icon={<Trash2 className="size-3.5" />} onClick={() => removeStep(sel.key)} disabled={steps.length === 1}>Remove</Button>}>
           {!sel ? (
-            <p className="text-[13px] text-muted">Select a step in the graph to edit it.</p>
+            <p className="text-[14px] text-muted">Select a step in the graph to edit it.</p>
           ) : (
             <div key={selIdx} className="space-y-3">
               <Field label="Key" htmlFor="st-key" error={keyErrors[selIdx]} hint="Unique within the workflow; parents’ results are passed to children by key.">
@@ -247,14 +247,14 @@ function Builder({ catalog }: { catalog: CatalogEntry[] }) {
                 </Field>
               </div>
               <fieldset>
-                <legend className="mb-1.5 text-[12.5px] font-medium text-fg-2">Depends on</legend>
+                <legend className="mb-1.5 text-[13.5px] font-medium text-fg-2">Depends on</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {steps
                     .filter((s) => s.key !== sel.key)
                     .map((s) => {
                       const on = sel.dependsOn.includes(s.key);
                       return (
-                        <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-line px-2 py-1 font-mono text-[12px] has-checked:border-accent/50 has-checked:bg-accent-soft">
+                        <label key={s.key} className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-line px-2 py-1 font-mono text-[13px] has-checked:border-accent/50 has-checked:bg-accent-soft">
                           <input
                             type="checkbox"
                             checked={on}

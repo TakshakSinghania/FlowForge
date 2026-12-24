@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Ban, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { StockChip } from "@/components/ticket";
 import { DagGraph } from "@/components/DagGraph";
 import { Button } from "@/components/ui/button";
 import { JsonView } from "@/components/ui/code";
@@ -54,16 +55,16 @@ export default function WorkflowDetail() {
   const sel = w.steps.find((s) => s.key === selected);
   return (
     <>
-      <Link to="/app/workflows" className="mb-3 inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-fg">
+      <Link to="/app/workflows" className="mb-3 inline-flex items-center gap-1 text-[13.5px] text-muted hover:text-fg">
         <ArrowLeft className="size-3.5" /> Workflows
       </Link>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-[19px] font-semibold tracking-tight">{w.name}</h1>
-            <StatusBadge status={w.status} className="text-[13px]" />
+            <h1 className="display text-[clamp(28px,4vw,42px)] [overflow-wrap:anywhere]">{w.name}</h1>
+            <StatusBadge status={w.status} className="text-[14px]" />
           </div>
-          <p className="mt-1 text-[12.5px] text-muted">
+          <p className="mt-1 text-[13.5px] text-muted">
             {w.completedSteps} of {w.totalSteps} steps complete · started {dateTime(w.createdAt)}
             {w.finishedAt && ` · took ${duration(new Date(w.finishedAt).getTime() - new Date(w.createdAt).getTime())}`}
           </p>
@@ -83,12 +84,12 @@ export default function WorkflowDetail() {
       </header>
 
       {w.error && (
-        <div role="alert" className="mb-4 rounded-lg border border-err/30 bg-err/5 p-3 text-[13px]">
+        <div role="alert" className="mb-4 rounded-[6px] bg-err/12 p-3 text-[14px]">
           <span className="font-medium text-err">Workflow failed.</span> <span className="text-fg-2">{String((w.error as { message?: string }).message ?? JSON.stringify(w.error))}</span>
         </div>
       )}
 
-      <Card title="Graph" actions={<span className="text-[12px] text-muted">Click a step for details</span>}>
+      <Card title="Graph" actions={<span className="text-[13px] text-muted">Click a step for details</span>}>
         <DagGraph
           nodes={w.steps.map((s) => ({ key: s.key, dependsOn: s.dependsOn, title: s.job.name, status: s.job.status }))}
           selected={selected}
@@ -105,12 +106,12 @@ export default function WorkflowDetail() {
             </span>
           }
           actions={
-            <Link to={`/app/jobs/${sel.job.id}`} className="text-[12.5px] text-accent-text hover:underline">
+            <Link to={`/app/jobs/${sel.job.id}`} className="text-[13.5px] text-accent-text hover:underline">
               Open job →
             </Link>
           }
         >
-          <dl className="grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-3 text-[13.5px] sm:grid-cols-4">
             <div>
               <dt className="text-muted">Status</dt>
               <dd>
@@ -149,18 +150,19 @@ export default function WorkflowDetail() {
           <tbody>
             {w.steps.map((s) => (
               <Tr key={s.id}>
-                <Td className="font-mono text-[12.5px] font-medium">{s.key}</Td>
+                <Td className="font-mono text-[13.5px] font-medium">{s.key}</Td>
                 <Td>
-                  <Link to={`/app/jobs/${s.job.id}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                  <StockChip name={s.job.name} className="mr-3 size-8 align-middle" />
+                  <Link to={`/app/jobs/${s.job.id}`} className="font-semibold hover:text-accent-text">
                     {s.job.name}
                   </Link>
                 </Td>
                 <Td>
                   <StatusBadge status={s.job.status} />
                 </Td>
-                <Td className="font-mono text-[12px] text-muted">{s.dependsOn.join(", ") || "—"}</Td>
-                <Td className="text-right font-mono text-[12.5px]">{s.job.attempts}</Td>
-                <Td className="text-right font-mono text-[12.5px] text-fg-2">{s.job.startedAt && s.job.finishedAt ? duration(new Date(s.job.finishedAt).getTime() - new Date(s.job.startedAt).getTime()) : "—"}</Td>
+                <Td className="font-mono text-[13px] text-muted">{s.dependsOn.join(", ") || "—"}</Td>
+                <Td className="text-right font-mono text-[13.5px]">{s.job.attempts}</Td>
+                <Td className="text-right font-mono text-[13.5px] text-fg-2">{s.job.startedAt && s.job.finishedAt ? duration(new Date(s.job.finishedAt).getTime() - new Date(s.job.startedAt).getTime()) : "—"}</Td>
               </Tr>
             ))}
           </tbody>

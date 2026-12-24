@@ -1,67 +1,106 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource-variable/besley";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+@import "@fontsource-variable/atkinson-hyperlegible-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * FlowForge design tokens.
- * Ink neutrals on a warm off-white, one cobalt accent, and a fixed status palette:
- *   ok (emerald) = succeeded · warn (amber) = waiting/retrying · err (coral red) = failed
- *   run (cobalt) = executing · sched (violet) = delayed/scheduled · muted = inert
+ * FlowForge design tokens: a print shop. Wine ink on powder blue, butter yellow for "you are here", and
+ * coloured card stock for job tickets (one stock per job family, see ticket.tsx).
+ * Status inks are fixed:
+ *   ok (bottle) = succeeded · warn (ochre) = waiting · err (vermilion) = failed
+ *   run (blue) = executing · sched (violet) = delayed/retrying · muted = inert
  * Components use these semantic names only; never raw Tailwind colors.
- * Text colors are chosen for >= 4.5:1 contrast on both bg and surface.
+ * Text colors are chosen for >= 4.5:1 contrast on both bg and surface. The chart-* pairs are lighter
+ * steps checked for colour-blind separation; use them for marks, not text.
  */
 :root {
-  --bg: #f6f6f3;
-  --surface: #ffffff;
-  --surface-2: #f0f0ec;
-  --line: #e3e3dd;
-  --line-strong: #cfcfc7;
-  --fg: #0e1116;
-  --fg-2: #3a404b;
-  --muted: #646c7a;
-  --accent: #2f4fe8;
+  --ink: #3b0d1c;
+  --butter: #f0b93c;
+  --claret: #5c142c;
+  --bg: #dde7ee;
+  --surface: #fdfeff;
+  --surface-2: #edf2f6;
+  --line: #d5dfe7;
+  --line-strong: #9fb0be;
+  --fg: #3b0d1c;
+  --fg-2: #5a2f3c;
+  --muted: #6d505d;
+  --accent: #3b0d1c;
   --accent-fg: #ffffff;
-  --accent-soft: #edf0ff;
-  --accent-text: #2a45d1;
-  --ok: #0b7a55;
-  --warn: #9a5800;
-  --err: #c42f3a;
-  --run: #2f4fe8;
-  --sched: #6a3fe0;
-  --ring: color-mix(in srgb, var(--accent) 55%, transparent);
-  --shadow-pop: 0 1px 2px rgb(14 17 22 / 0.06), 0 8px 24px -6px rgb(14 17 22 / 0.14);
-  --chart-grid: #ebebe6;
-  --chart-neutral: #9aa1ad;
+  --accent-soft: #fdeab5;
+  --accent-text: #1f5a86;
+  --ok: #17654d;
+  --warn: #7a4c00;
+  --err: #b9240d;
+  --run: #2355b5;
+  --sched: #8a2b86;
+  --floor: #3b0d1c;
+  --floor-2: #54192d;
+  --ring: #2355b5;
+  --shadow-pop: 0 2px 4px rgb(59 13 28 / 0.08), 0 16px 36px -10px rgb(59 13 28 / 0.34);
+  --chart-grid: #e3eaf0;
+  --chart-neutral: #8b97a3;
+  --chart-ok: #12958a;
+  --chart-err: #d62f1a;
+  --chart-run: #2b62d9;
+  --chart-sched: #b4338a;
 }
 
 .dark {
-  --bg: #0a0c10;
-  --surface: #0f1217;
-  --surface-2: #161a21;
-  --line: #1f242d;
-  --line-strong: #2c323d;
-  --fg: #e9ebf0;
-  --fg-2: #b8bec9;
-  --muted: #8a92a1;
-  --accent: #7089ff;
-  --accent-fg: #0a0c10;
-  --accent-soft: #161d3a;
-  --accent-text: #8fa2ff;
-  --ok: #3ecf8e;
-  --warn: #f2b449;
-  --err: #ff6b6b;
-  --run: #7089ff;
-  --sched: #a990ff;
-  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
-  --chart-grid: #1a1f27;
-  --chart-neutral: #5d6574;
+  --bg: #1c0a12;
+  --surface: #2c121d;
+  --surface-2: #3a1b28;
+  --line: #4a2735;
+  --line-strong: #7c4f5f;
+  --fg: #fdf0ec;
+  --fg-2: #e6ccca;
+  --muted: #bd9ba0;
+  --accent: #f0b93c;
+  --accent-fg: #3b0d1c;
+  --accent-soft: #4d2b28;
+  --accent-text: #a5d0ee;
+  --ok: #68d3b0;
+  --warn: #fbc657;
+  --err: #ff8a70;
+  --run: #93b9ff;
+  --sched: #ee9be6;
+  --floor: #12050a;
+  --floor-2: #2c121d;
+  --ring: #f0b93c;
+  --shadow-pop: 0 2px 4px rgb(0 0 0 / 0.4), 0 16px 40px -10px rgb(0 0 0 / 0.7);
+  --chart-grid: #42222f;
+  --chart-neutral: #a3858d;
+  --chart-ok: #1fa596;
+  --chart-err: #f0573f;
+  --chart-run: #4c86ee;
+  --chart-sched: #dc63b4;
 }
 
+/* card stock: the same physical paper in both themes, always printed with --ink */
+[data-stock="email"] { --stock: #f9c0bd; --stock-deep: #e98784; }
+[data-stock="image"] { --stock: #bcd8ec; --stock-deep: #83b4d8; }
+[data-stock="report"] { --stock: #fbdf86; --stock-deep: #efbd3c; }
+[data-stock="data"] { --stock: #bfdcc6; --stock-deep: #84b998; }
+[data-stock="notification"] { --stock: #d8cbea; --stock-deep: #ad97d2; }
+[data-stock="demo"] { --stock: #f9c9a1; --stock-deep: #ec9a5c; }
+[data-stock="bench"] { --stock: #e4dcd2; --stock-deep: #c0b2a2; }
+[data-stock="plain"] { --stock: #f4eeee; --stock-deep: #cbbcc0; }
+/* cancelled: the colour goes out of the paper */
+[data-stock][data-void] { --stock: #ced6dc; --stock-deep: #aebac3; }
+
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Anybody Variable", "Arial Black", sans-serif;
+  --font-slab: "Besley Variable", Rockwell, Georgia, serif;
+  --color-ink: var(--ink);
+  --color-butter: var(--butter);
+  --color-floor: var(--floor);
+  --color-stock: var(--stock);
+  --color-stock-deep: var(--stock-deep);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -94,8 +133,7 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-bg text-fg font-sans text-[14px] leading-normal;
-    font-feature-settings: "cv11", "ss01", "ss03";
+    @apply bg-bg text-fg font-sans text-[15px] leading-normal;
   }
   h1,
   h2,
@@ -120,11 +158,310 @@
   kbd,
   .mono {
     @apply font-mono;
-    font-feature-settings: "zero", "calt" 0;
   }
-  /* section eyebrow: small uppercase label used for groups and metric captions */
+  /* small label above a group or figure */
   .eyebrow {
-    @apply text-[11px] font-medium tracking-[0.06em] text-muted uppercase;
+    @apply text-[13px] font-semibold text-muted;
+  }
+}
+
+/* ---------- display type: Anybody wide for statements and narrow for ticket names and numerals; Besley, a Clarendon, for subheadings ---------- */
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-stretch: 118%;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+  .display-narrow {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 78%;
+    letter-spacing: -0.005em;
+    line-height: 1.05;
+  }
+  .subhead {
+    font-family: var(--font-slab);
+    font-weight: 700;
+    font-variant-numeric: normal; /* Besley's tabular zero ignores the weight axis */
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /*
+   * Job ticket. A coloured stub (glyph) and a body, split by a perforation with a notch punched at each
+   * end; the outer edge is scalloped like a roll ticket, or torn when the job failed for good.
+   */
+  .ticket,
+  .ticket-ink {
+    --fg: var(--ink);
+    --fg-2: #5a2f3c;
+    --muted: #63404c;
+    --line-strong: rgb(59 13 28 / 0.3);
+    --ok: #0d5540;
+    --warn: #673e00;
+    --err: #9c1c08;
+    --run: #1c4490;
+    --sched: #701f6d;
+    --ring: var(--ink);
+  }
+  .ticket {
+    --stub: 58px;
+    --notch: 7px;
+    --edge: radial-gradient(circle 3px at 100% 50%, #0000 92%, #000) 0 0 / 100% 11px no-repeat round;
+    position: relative;
+    color: var(--ink);
+    color-scheme: light; /* paper stays paper in the dark, checkboxes included */
+    background: linear-gradient(90deg, var(--stock-deep) var(--stub), var(--stock) 0);
+    mask:
+      radial-gradient(circle var(--notch) at var(--stub) 0, #0000 94%, #000),
+      radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 94%, #000),
+      var(--edge);
+    mask-composite: intersect;
+    overflow: clip;
+  }
+  .ticket::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 10px;
+    left: calc(var(--stub) - 1px);
+    width: 2px;
+    background: repeating-linear-gradient(var(--ink) 0 3px, #0000 3px 7px) 0 0 / 2px 14px;
+    opacity: 0.4;
+  }
+  .ticket[data-live]::before {
+    opacity: 0.9;
+    animation: ff-perf 0.7s linear infinite;
+  }
+  .ticket[data-torn] {
+    --edge: linear-gradient(#000 0 0);
+    clip-path: polygon(0 0, calc(100% - 7px) 0, calc(100% - 2px) 9%, calc(100% - 9px) 17%, calc(100% - 4px) 27%, 100% 35%, calc(100% - 8px) 44%, calc(100% - 3px) 55%, calc(100% - 10px) 63%, calc(100% - 5px) 74%, 100% 82%, calc(100% - 6px) 91%, calc(100% - 3px) 100%, 0 100%);
+  }
+  /* the whole ticket is the link target; the ring sits inside because the mask would clip it */
+  .ticket-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .ticket-link:focus-visible {
+    outline: none;
+  }
+  .ticket-link:focus-visible::after {
+    outline: 3px solid var(--ink);
+    outline-offset: -5px;
+    border-radius: 4px;
+  }
+  .ticket-hero {
+    --stub: 58px;
+    --notch: 10px;
+  }
+  @media (min-width: 40rem) {
+    .ticket-hero {
+      --stub: 124px;
+      --notch: 14px;
+    }
+  }
+  /* upright variant used in the queue rack: stub on top */
+  .ticket-tall {
+    --stub: 46px;
+    background: linear-gradient(var(--stock-deep) var(--stub), var(--stock) 0);
+    mask:
+      radial-gradient(circle var(--notch) at 0 var(--stub), #0000 94%, #000),
+      radial-gradient(circle var(--notch) at 100% var(--stub), #0000 94%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-tall::before {
+    top: calc(var(--stub) - 1px);
+    bottom: auto;
+    left: 10px;
+    right: 8px;
+    width: auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink) 0 3px, #0000 3px 7px) 0 0 / 14px 2px;
+  }
+  /* dark gap between overlapping tickets; on a wrapper, because the ticket's own mask would clip it */
+  .ticket-cut {
+    filter: drop-shadow(-2px 0 0 var(--surface));
+  }
+  .stamp {
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-stretch: 92%;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    transform: rotate(-5deg);
+  }
+  /* a plain block of card stock (metric tiles): paper colour plus the inks that read on it */
+  .on-stock {
+    --fg: var(--ink);
+    --fg-2: #5a2f3c;
+    --muted: #63404c;
+    --line: rgb(59 13 28 / 0.22);
+    --line-strong: rgb(59 13 28 / 0.32);
+    --warn: #7a4c00;
+    --run: #1c4490;
+    --sched: #8a2b86;
+    background: var(--stock);
+    color: var(--ink);
+  }
+  /* dark shop floor in both themes: tickets are the only bright things on it */
+  .floor {
+    --fg: #fff1ea;
+    --fg-2: #f0d3d0;
+    --muted: #d9afb3;
+    --surface: var(--floor);
+    --surface-2: var(--floor-2);
+    --line: #66283c;
+    --line-strong: #9a5a6d;
+    --accent: var(--butter);
+    --accent-fg: var(--ink);
+    --accent-soft: #66283c;
+    --accent-text: #f0b93c;
+    --ok: #7adcbd;
+    --warn: #f0b93c;
+    --err: #ff9a83;
+    --run: #a5c8ff;
+    --sched: #f2a8ea;
+    --ring: #f0b93c;
+    background: var(--floor);
+    color: var(--fg);
+  }
+  /*
+   * Side panel. The pages are one strip of tickets; the page you are on is pulled out of the strip and
+   * hangs over the page, so the panel keeps a transparent margin (--overhang) for it to hang in.
+   */
+  .side-panel {
+    --overhang: 14px;
+    --bg: var(--claret);
+    --surface: #701d3a;
+    --surface-2: #842a4a;
+    --line: #842a4a;
+    --line-strong: #9a5a6d;
+    --fg: #ffe3da;
+    --fg-2: #ffe3da;
+    --muted: #ecbcb4;
+    --accent: var(--butter);
+    --accent-fg: var(--ink);
+    --accent-soft: #842a4a;
+    --accent-text: #f0b93c;
+    --ring: var(--butter);
+    color: var(--fg);
+    background: linear-gradient(90deg, var(--bg) calc(100% - var(--overhang)), #0000 0);
+  }
+  .dark .side-panel {
+    --bg: #380c1c;
+    --surface: #4d1529;
+    --surface-2: #611f38;
+    --line: #611f38;
+    --muted: #dcaea9;
+    --accent-soft: #611f38;
+  }
+  .strip {
+    padding-left: 14px;
+    padding-right: calc(14px + var(--overhang));
+  }
+  .strip li {
+    position: relative;
+  }
+  .strip a {
+    --cut: 5px;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 16px;
+    font-family: var(--font-slab);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    background: var(--surface);
+    mask:
+      radial-gradient(circle var(--cut) at 0 0, #0000 92%, #000),
+      radial-gradient(circle var(--cut) at 0 100%, #0000 92%, #000),
+      radial-gradient(circle var(--cut) at 100% 0, #0000 92%, #000),
+      radial-gradient(circle var(--cut) at 100% 100%, #0000 92%, #000);
+    mask-composite: intersect;
+    transition: background-color 150ms;
+  }
+  .strip a:hover {
+    background: var(--accent-soft);
+  }
+  .strip a:focus-visible {
+    outline-offset: -5px;
+  }
+  /* perforation between two tickets that are still joined */
+  .strip li + li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: -1px;
+    left: 9px;
+    right: 9px;
+    border-top: 2px dotted color-mix(in srgb, var(--fg) 34%, transparent);
+  }
+  .strip a[aria-current] {
+    position: relative;
+    z-index: 2;
+    margin-right: calc(-12px - var(--overhang));
+    font-weight: 800;
+    color: var(--accent-fg);
+    --ring: var(--accent-fg);
+    background: var(--accent);
+    mask:
+      radial-gradient(circle var(--cut) at 0 0, #0000 92%, #000),
+      radial-gradient(circle var(--cut) at 0 100%, #0000 92%, #000),
+      radial-gradient(circle 3px at 100% 50%, #0000 92%, #000) 0 0 / 100% 11px no-repeat round;
+    mask-composite: intersect;
+  }
+  .strip-note {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    right: 14px;
+    translate: 0 -50%;
+    pointer-events: none;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .strip a[aria-current] + .strip-note {
+    color: var(--accent-fg);
+  }
+  /* the shop lamp: lit in the light theme, off in the dark one; pull the cord to change it */
+  .lamp-on {
+    transition: opacity 200ms;
+  }
+  .dark .lamp-on {
+    opacity: 0;
+  }
+  .lamp-cord {
+    transition: translate 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .lamp:active .lamp-cord {
+    translate: 0 7px;
+  }
+  /* time card standing in a slot at the foot of the panel; it rises when opened */
+  .time-card {
+    --ring: var(--ink);
+    color: var(--ink);
+    background: #fbeee6;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  }
+  .rise {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .rise[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .rise > * {
+    overflow: hidden;
   }
 }
 
@@ -136,16 +473,6 @@
   }
   50% {
     opacity: 0.35;
-  }
-}
-@keyframes ff-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
   }
 }
 @keyframes ff-enter {
@@ -187,11 +514,32 @@
   }
 }
 
+@keyframes ff-perf {
+  to {
+    background-position: 0 14px;
+  }
+}
+@keyframes ff-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.1);
+  }
+}
+@keyframes ff-deal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(3deg);
+  }
+}
+
+.animate-stamp {
+  animation: ff-stamp 260ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.animate-deal {
+  animation: ff-deal 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
 .animate-soft-pulse {
   animation: ff-pulse 1.6s ease-in-out infinite;
-}
-.animate-ping-dot {
-  animation: ff-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 .animate-enter {
   animation: ff-enter 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;

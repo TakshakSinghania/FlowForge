@@ -28,9 +28,9 @@ export default function NewProject() {
     <div className="flex min-h-screen flex-col px-6 py-8">
       <Logo />
       <div className="m-auto w-full max-w-md py-12">
-        <p className="font-mono text-[12px] text-muted">{projects?.length ? "new project" : "step 1 of 2"}</p>
-        <h1 className="mt-2 text-[22px] font-semibold tracking-tight">{projects?.length ? "Create a project" : "Create your first project"}</h1>
-        <p className="mt-1.5 text-[13.5px] text-muted">
+        <p className="text-[15px] font-semibold text-muted">{projects?.length ? "New project" : "Step 1 of 2"}</p>
+        <h1 className="display mt-2 text-[clamp(32px,5vw,48px)]">{projects?.length ? "Create a project" : "Create your first project"}</h1>
+        <p className="mt-1.5 text-[14.5px] text-muted">
           A project isolates jobs, workflows, schedules and API keys. Use one per application or environment.
         </p>
         <form

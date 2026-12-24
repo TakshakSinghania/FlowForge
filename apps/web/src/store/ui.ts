@@ -8,18 +8,22 @@ interface UiState {
   theme: Theme;
   projectId: string | null;
   connection: Connection;
+  jobsView: "tickets" | "list";
+  setJobsView: (v: "tickets" | "list") => void;
   setTheme: (t: Theme) => void;
   setProject: (id: string | null) => void;
   setConnection: (c: Connection) => void;
 }
 
-/** Client-only state: theme, selected project, socket status. Server state lives in TanStack Query. */
+/** Client-only state: theme, selected project, jobs layout, socket status. Server state lives in TanStack Query. */
 export const useUi = create<UiState>()(
   persist(
     (set) => ({
       theme: "system",
       projectId: null,
       connection: "connecting",
+      jobsView: "tickets",
+      setJobsView: (jobsView) => set({ jobsView }),
       setTheme: (theme) => {
         applyTheme(theme);
         set({ theme });
@@ -27,7 +31,7 @@ export const useUi = create<UiState>()(
       setProject: (projectId) => set({ projectId }),
       setConnection: (connection) => set({ connection }),
     }),
-    { name: "ff-ui", partialize: (s) => ({ theme: s.theme, projectId: s.projectId }) },
+    { name: "ff-ui", partialize: (s) => ({ theme: s.theme, projectId: s.projectId, jobsView: s.jobsView }) },
   ),
 );
 

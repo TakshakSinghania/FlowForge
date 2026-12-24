@@ -9,7 +9,7 @@ export function CopyButton({ value, label = "Copy", className, showLabel }: { va
       type="button"
       aria-label={label}
       title={label}
-      className={cn("inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-md px-1 text-[12px] text-muted transition-colors hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-md px-1 text-[13px] text-muted transition-colors hover:bg-surface-2 hover:text-fg", className)}
       onClick={async () => {
         await navigator.clipboard?.writeText(value);
         setDone(true);
@@ -27,10 +27,10 @@ export function CopyButton({ value, label = "Copy", className, showLabel }: { va
 
 export function CodeBlock({ code, lang, className }: { code: string; lang?: string; className?: string }) {
   return (
-    <div className={cn("group relative overflow-hidden rounded-lg border border-line bg-surface-2/60", className)}>
-      {lang && <div className="border-b border-line px-3 py-1.5 font-mono text-[11px] text-muted">{lang}</div>}
+    <div className={cn("group relative overflow-hidden rounded-[6px] bg-surface-2", className)}>
+      {lang && <div className="px-3.5 pt-2.5 font-mono text-[12px] text-muted">{lang}</div>}
       <CopyButton value={code} label="Copy code" className="absolute top-1.5 right-1.5 bg-surface opacity-0 shadow-[0_0_0_1px_var(--line)] group-hover:opacity-100 focus:opacity-100" />
-      <pre className="overflow-x-auto p-3 font-mono text-[12.5px] leading-relaxed text-fg-2">
+      <pre className="overflow-x-auto p-3 font-mono text-[13.5px] leading-relaxed text-fg-2">
         <code>{code}</code>
       </pre>
     </div>
@@ -58,14 +58,14 @@ function highlight(text: string) {
 }
 
 export function JsonView({ value, empty = "null", className }: { value: unknown; empty?: string; className?: string }) {
-  if (value === null || value === undefined) return <p className="text-[13px] text-muted">{empty}</p>;
+  if (value === null || value === undefined) return <p className="text-[14px] text-muted">{empty}</p>;
   const text = JSON.stringify(value, null, 2);
   return (
     <div className={cn("group relative", className)}>
       <CopyButton value={text} label="Copy JSON" className="absolute top-1.5 right-1.5 bg-surface opacity-0 shadow-[0_0_0_1px_var(--line)] group-hover:opacity-100 focus:opacity-100" />
-      <pre className="max-h-96 overflow-auto rounded-md border border-line bg-surface-2/60 p-3 font-mono text-[12px] leading-relaxed text-fg-2">{highlight(text)}</pre>
+      <pre className="max-h-96 overflow-auto rounded-[5px] bg-surface-2 p-3.5 font-mono text-[13px] leading-relaxed text-fg-2">{highlight(text)}</pre>
     </div>
   );
 }
 
-export const Mono = ({ children, className }: { children: React.ReactNode; className?: string }) => <span className={cn("font-mono text-[12.5px]", className)}>{children}</span>;
+export const Mono = ({ children, className }: { children: React.ReactNode; className?: string }) => <span className={cn("font-mono text-[13.5px]", className)}>{children}</span>;

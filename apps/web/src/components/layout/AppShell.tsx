@@ -1,59 +1,15 @@
-import { Activity, CalendarClock, Check, ChevronsUpDown, Cpu, FileText, GitBranch, Inbox, Layers, LayoutDashboard, ListTree, LogOut, Menu, Monitor, Moon, Plus, Settings, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { post } from "@/lib/api";
+import { num } from "@/lib/format";
 import { useJobCounts, useMe, useProjects } from "@/lib/queries";
 import { useRealtime } from "@/lib/realtime";
-import { useUi, type Theme } from "@/store/ui";
+import { useUi } from "@/store/ui";
+import { Rosette } from "../ticket";
 import { cn } from "../ui/cn";
 import { Logo } from "./Logo";
-
-const GROUPS = [
-  {
-    label: "Monitor",
-    items: [
-      { to: "/app", label: "Overview", icon: LayoutDashboard },
-      { to: "/app/queues", label: "Queues", icon: Layers },
-      { to: "/app/workers", label: "Workers", icon: Cpu },
-    ],
-  },
-  {
-    label: "Operate",
-    items: [
-      { to: "/app/jobs", label: "Jobs", icon: ListTree },
-      { to: "/app/workflows", label: "Workflows", icon: GitBranch },
-      { to: "/app/schedules", label: "Schedules", icon: CalendarClock },
-      { to: "/app/dead-letter", label: "Dead letter", icon: Inbox, badge: "dlq" as const },
-    ],
-  },
-];
-const FOOTER_NAV = [
-  { to: "/docs", label: "Docs", icon: FileText },
-  { to: "/app/settings", label: "Settings", icon: Settings },
-];
-
-const CONNECTION = {
-  live: { label: "Live", dot: "bg-ok", hint: "Receiving real-time updates" },
-  connecting: { label: "Connecting", dot: "bg-warn animate-soft-pulse", hint: "Opening the real-time connection" },
-  reconnecting: { label: "Reconnecting", dot: "bg-warn animate-soft-pulse", hint: "Connection lost; data refreshes on reconnect" },
-  offline: { label: "Offline", dot: "bg-err", hint: "No real-time updates; pages poll instead" },
-};
-
-export function ConnectionStatus({ className }: { className?: string }) {
-  const c = useUi((s) => s.connection);
-  const s = CONNECTION[c];
-  return (
-    <span role="status" title={s.hint} className={cn("inline-flex items-center gap-1.5 text-[12px] text-muted", className)}>
-      <span className="relative inline-flex size-1.5">
-        {c === "live" && <span className="animate-ping-dot absolute inset-0 rounded-full bg-ok" />}
-        <span className={cn("relative size-1.5 rounded-full", s.dot)} />
-      </span>
-      <span>{s.label}</span>
-      <span className="sr-only">: {s.hint}</span>
-    </span>
-  );
-}
+import { Lamp, PanelBody, SidePanel } from "./SidePanel";
 
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -71,6 +27,8 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
+const ROLE: Record<string, string> = { OWNER: "You own this project", ADMIN: "You’re an admin here", MEMBER: "You’re a member here" };
+
 function ProjectSwitcher() {
   const { data: projects } = useProjects();
   const { projectId, setProject } = useUi();
@@ -80,24 +38,18 @@ function ProjectSwitcher() {
   const qc = useQueryClient();
   const current = projects?.find((p) => p.id === projectId);
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`Project: ${current?.name ?? "none"}. Switch project`}
-        className="flex w-full items-center gap-2.5 rounded-lg border border-line bg-surface px-2 py-1.5 text-left shadow-[0_1px_0_rgb(0_0_0/0.03)] transition-colors hover:border-line-strong"
-      >
-        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent text-[11px] font-semibold text-accent-fg">{current?.name[0]?.toUpperCase() ?? "?"}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] leading-tight font-medium">{current?.name ?? "Select project"}</span>
-          <span className="block text-[11px] leading-tight text-muted">{current ? current.role.toLowerCase() : "project"}</span>
+    <div ref={ref} className="relative mt-5">
+      <button onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={`Project: ${current?.name ?? "none"}. Switch project`} className="group block w-full rounded-[4px] text-left">
+        <span className="flex items-baseline gap-2">
+          <span className="subhead min-w-0 truncate pb-0.5 text-[25px]">{current?.name ?? "Pick a project"}</span>
+          <svg viewBox="0 0 10 7" className={cn("w-2.5 shrink-0 -translate-y-0.5 transition-transform", open && "rotate-180")} fill="currentColor" aria-hidden>
+            <path d="M0 0h10L5 7z" />
+          </svg>
         </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted" />
+        <span className="block text-[14px] text-muted group-hover:underline">{current ? ROLE[current.role] : "Nothing selected"}</span>
       </button>
       {open && (
-        <div role="listbox" aria-label="Projects" className="animate-enter absolute top-full right-0 left-0 z-30 mt-1 rounded-lg border border-line bg-surface p-1 shadow-pop">
-          <p className="eyebrow px-2 pt-1.5 pb-1">Projects</p>
+        <div role="listbox" aria-label="Projects" className="animate-enter absolute top-full right-0 left-0 z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-[4px] bg-surface py-2 text-fg shadow-pop [--ring:var(--accent)]">
           {projects?.map((p) => (
             <button
               key={p.id}
@@ -109,16 +61,13 @@ function ProjectSwitcher() {
                 void qc.invalidateQueries();
                 navigate("/app");
               }}
-              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-surface-2"
+              className={cn("block w-full truncate px-3.5 py-2 text-left text-[16px]", p.id === projectId ? "bg-accent font-bold text-accent-fg" : "hover:bg-surface-2")}
             >
-              <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              <span className="text-[11px] text-muted">{p.role.toLowerCase()}</span>
-              <Check className={cn("size-3.5 text-accent-text", p.id !== projectId && "invisible")} />
+              {p.name}
             </button>
           ))}
-          <div className="my-1 border-t border-line" />
-          <button onClick={() => (setOpen(false), navigate("/app/projects/new"))} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-fg-2 hover:bg-surface-2">
-            <Plus className="size-3.5" /> New project
+          <button onClick={() => (setOpen(false), navigate("/app/projects/new"))} className="mt-2 block w-full border-t-2 border-dotted border-line-strong px-3.5 pt-3 pb-1.5 text-left text-[15px] text-accent-text hover:underline">
+            Start a new project
           </button>
         </div>
       )}
@@ -126,136 +75,90 @@ function ProjectSwitcher() {
   );
 }
 
-const THEMES: { value: Theme; label: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-];
-
-function UserMenu() {
+/** The signed-in person's time card. The engraving is drawn from their account ID, the way a ticket's is from its job ID. */
+function TimeCard() {
   const { data: me } = useMe();
-  const { theme, setTheme } = useUi();
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const navigate = useNavigate();
   const qc = useQueryClient();
   return (
-    <div ref={ref} className="relative">
-      {open && (
-        <div role="menu" aria-label="Account" className="animate-enter absolute right-0 bottom-full left-0 z-30 mb-1 rounded-lg border border-line bg-surface p-1 shadow-pop">
-          <div className="px-2 py-1.5">
-            <p className="truncate text-[13px] font-medium">{me?.name}</p>
-            <p className="truncate text-[12px] text-muted">{me?.email}</p>
+    <div ref={ref} className="relative h-[60px]">
+      <div className="time-card absolute inset-x-0 bottom-0">
+        {me && <Rosette id={me.id} className="pointer-events-none absolute -top-8 -right-14 size-36 opacity-25" />}
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="time-card" aria-label={`Account: ${me?.name ?? ""}`} className="relative flex h-[60px] w-full items-center px-4 text-left focus-visible:outline-offset-[-5px]">
+          <span className="subhead truncate pr-10 text-[18px]">{me?.name}</span>
+        </button>
+        <div id="time-card" className="rise relative -mt-3" data-open={open || undefined} inert={!open}>
+          <div>
+            <p className="px-4 text-[14px] [overflow-wrap:anywhere] text-[#5a2f3c]">{me?.email}</p>
+            <button
+              onClick={async () => {
+                await post("/auth/logout").catch(() => undefined);
+                qc.clear();
+                navigate("/login");
+              }}
+              className="mx-4 mt-4 mb-5 h-9 rounded-[3px] bg-ink px-4 text-[15px] font-bold text-white hover:bg-ink/80"
+            >
+              Log out
+            </button>
           </div>
-          <div className="my-1 border-t border-line" />
-          <div className="px-2 py-1">
-            <p className="eyebrow mb-1.5">Theme</p>
-            <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-0.5 rounded-md bg-surface-2 p-0.5">
-              {THEMES.map((t) => (
-                <button
-                  key={t.value}
-                  role="radio"
-                  aria-checked={theme === t.value}
-                  onClick={() => setTheme(t.value)}
-                  className={cn("flex h-7 items-center justify-center gap-1 rounded-[5px] text-[12px] transition-colors", theme === t.value ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)]" : "text-muted hover:text-fg")}
-                >
-                  <t.icon className="size-3.5" aria-hidden />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="my-1 border-t border-line" />
-          <button role="menuitem" onClick={() => (setOpen(false), navigate("/app/settings"))} className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-fg-2 hover:bg-surface-2">
-            <Settings className="size-3.5" /> Settings
-          </button>
-          <button
-            role="menuitem"
-            onClick={async () => {
-              await post("/auth/logout").catch(() => undefined);
-              qc.clear();
-              navigate("/login");
-            }}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-fg-2 hover:bg-surface-2"
-          >
-            <LogOut className="size-3.5" /> Log out
-          </button>
         </div>
-      )}
-      <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-2">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-fg text-[12px] font-semibold text-bg">{me?.name?.[0]?.toUpperCase()}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] leading-tight font-medium">{me?.name}</span>
-          <span className="block truncate text-[11.5px] leading-tight text-muted">{me?.email}</span>
-        </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted" />
-      </button>
+      </div>
+      {/* lip of the slot the card stands in */}
+      <div aria-hidden className="absolute -inset-x-1.5 -bottom-1 h-2.5 bg-bg shadow-[0_-2px_0_var(--line-strong)]" />
     </div>
   );
 }
 
-function NavItem({ to, label, icon: Icon, badge }: { to: string; label: string; icon: typeof Sun; badge?: number }) {
+function AppNav({ corner }: { corner?: React.ReactNode }) {
+  const c = useJobCounts().data;
+  const pages: { to: string; label: string; note?: string | false }[] = [
+    { to: "/app", label: "Overview" },
+    { to: "/app/queues", label: "Queues", note: !!c?.QUEUED && `${num(c.QUEUED)} waiting` },
+    { to: "/app/jobs", label: "Jobs", note: !!c?.RUNNING && `${num(c.RUNNING)} running` },
+    { to: "/app/workflows", label: "Workflows" },
+    { to: "/app/schedules", label: "Schedules" },
+    { to: "/app/workers", label: "Workers" },
+    { to: "/app/dead-letter", label: "Dead letter", note: !!c?.DEAD_LETTERED && `${num(c.DEAD_LETTERED)} stuck` },
+  ];
   return (
-    <NavLink
-      to={to}
-      end={to === "/app"}
-      className={({ isActive }) =>
-        cn(
-          "group relative flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors max-md:h-10",
-          isActive ? "bg-surface font-medium text-fg shadow-[0_1px_2px_rgb(0_0_0/0.05),inset_0_0_0_1px_var(--line)]" : "text-fg-2 hover:bg-surface-2 hover:text-fg",
-        )
+    <PanelBody
+      corner={corner}
+      top={<ProjectSwitcher />}
+      foot={
+        <div className="pb-1">
+          <nav aria-label="Help and settings" className="mb-5 flex gap-5 text-[16px]">
+            {[
+              ["/docs", "Docs"],
+              ["/app/settings", "Settings"],
+            ].map(([to, label]) => (
+              <NavLink key={to} to={to!} className={({ isActive }) => cn("underline-offset-[6px] hover:underline", isActive && "font-bold underline decoration-butter decoration-[3px]")}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <TimeCard />
+        </div>
       }
     >
-      {({ isActive }) => (
-        <>
-          <Icon className={cn("size-4 shrink-0", isActive ? "text-accent-text" : "text-muted group-hover:text-fg-2")} aria-hidden />
-          <span className="flex-1">{label}</span>
-          {!!badge && (
-            <span className="rounded-full bg-err/10 px-1.5 text-[11px] leading-[18px] font-medium text-err tabular-nums">
-              {badge > 999 ? "999+" : badge}
-              <span className="sr-only"> jobs</span>
-            </span>
-          )}
-        </>
-      )}
-    </NavLink>
-  );
-}
-
-function SidebarContent() {
-  const counts = useJobCounts();
-  const dlq = counts.data?.DEAD_LETTERED ?? 0;
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-12 items-center px-1">
-        <Logo />
-      </div>
-      <ProjectSwitcher />
-      <nav aria-label="Main" className="mt-5 flex-1 space-y-5 overflow-y-auto">
-        {GROUPS.map((g) => (
-          <div key={g.label}>
-            <p className="eyebrow mb-1 px-2">{g.label}</p>
-            <div className="flex flex-col gap-px">
-              {g.items.map((n) => (
-                <NavItem key={n.to} {...n} badge={"badge" in n ? dlq : undefined} />
-              ))}
-            </div>
-          </div>
-        ))}
-      </nav>
-      <div className="space-y-1 border-t border-line pt-3">
-        <nav aria-label="Secondary" className="flex flex-col gap-px">
-          {FOOTER_NAV.map((n) => (
-            <NavItem key={n.to} {...n} />
+      <nav aria-label="Main">
+        <ul className="strip">
+          {pages.map((p) => (
+            <li key={p.to}>
+              <NavLink to={p.to} end={p.to === "/app"} aria-describedby={p.note ? `note-${p.label}` : undefined}>
+                {p.label}
+              </NavLink>
+              {p.note && (
+                <span id={`note-${p.label}`} className="strip-note">
+                  {p.note}
+                </span>
+              )}
+            </li>
           ))}
-        </nav>
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <Activity className="size-4 text-muted" aria-hidden />
-          <ConnectionStatus />
-        </div>
-        <UserMenu />
-      </div>
-    </div>
+        </ul>
+      </nav>
+    </PanelBody>
   );
 }
 
@@ -271,30 +174,44 @@ function MobileNav() {
   }, [open]);
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-bg/90 px-3 backdrop-blur-md md:hidden">
-        <button onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} className="grid size-10 place-items-center rounded-md text-fg-2 hover:bg-surface-2">
-          <Menu className="size-5" />
-        </button>
-        <Logo />
-        <ConnectionStatus className="ml-auto" />
+      <header className="side-panel sticky top-0 z-20 flex h-14 items-start justify-between pr-2 pl-3.5 [--overhang:0px] md:hidden">
+        <Logo className="mt-3" />
+        <div className="flex items-start gap-2">
+          <Lamp className="w-9" />
+          <button onClick={() => setOpen(true)} aria-expanded={open} className="subhead mt-2 h-10 rounded-[4px] px-2.5 text-[17px]">
+            Menu
+          </button>
+        </div>
       </header>
       <dialog
         ref={ref}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === ref.current && setOpen(false)}
         aria-label="Navigation"
-        className="drawer m-0 h-dvh max-h-dvh w-[288px] max-w-[85vw] border-r border-line bg-bg p-0 text-fg backdrop:bg-[rgb(10_12_16/0.45)]"
+        className="drawer side-panel m-0 h-dvh max-h-dvh w-[288px] max-w-[85vw] p-0 [--overhang:0px] backdrop:bg-[rgb(59_13_28/0.62)]"
       >
         {open && (
-          <div className="relative h-full px-3 pb-3">
-            <button onClick={() => setOpen(false)} aria-label="Close navigation" className="absolute top-2 right-2 grid size-9 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg">
-              <X className="size-4" />
-            </button>
-            <SidebarContent />
-          </div>
+          <AppNav
+            corner={
+              <button onClick={() => setOpen(false)} className="subhead -mr-2 mt-3 h-10 rounded-[4px] px-2.5 text-[17px]">
+                Close
+              </button>
+            }
+          />
         )}
       </dialog>
     </>
+  );
+}
+
+/** Says something only when live updates have stopped; while they work, the moving numbers are the sign. */
+export function ConnectionNotice() {
+  const c = useUi((s) => s.connection);
+  const text = c === "reconnecting" ? "Reconnecting. What you see may be a little behind." : c === "offline" ? "Live updates are off, so these numbers may be out of date." : "";
+  return (
+    <div role="status" className={cn(text && "animate-enter sticky top-0 z-10 mb-5 bg-butter px-4 py-2.5 text-[15px] font-semibold text-ink max-md:top-14")}>
+      {text}
+    </div>
   );
 }
 
@@ -306,12 +223,13 @@ export function AppShell() {
       <a href="#main" className="sr-only z-50 rounded-md bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-screen w-[240px] shrink-0 border-r border-line bg-bg px-3 pb-3 md:block">
-        <SidebarContent />
-      </aside>
+      <SidePanel>
+        <AppNav />
+      </SidePanel>
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav />
-        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-5 outline-none sm:px-6 md:py-7 lg:px-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 outline-none sm:px-6 md:py-9 md:pl-10 lg:pr-10 lg:pl-14">
+          <ConnectionNotice />
           <Outlet />
         </main>
       </div>
@@ -321,11 +239,11 @@ export function AppShell() {
 
 export function PageHeader({ title, description, actions, eyebrow }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; eyebrow?: React.ReactNode }) {
   return (
-    <div className="animate-enter mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+    <div className="animate-enter mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-        <h1 className="text-[20px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-[13px] text-muted">{description}</p>}
+        <h1 className="display text-[34px] sm:text-[42px]">{title}</h1>
+        {description && <p className="mt-2.5 max-w-[62ch] text-[16px] text-fg-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

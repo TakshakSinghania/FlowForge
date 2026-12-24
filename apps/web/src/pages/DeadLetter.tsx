@@ -3,6 +3,7 @@ import { Archive, Inbox, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { PageHeader } from "@/components/layout/AppShell";
+import { StockChip } from "@/components/ticket";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
@@ -38,27 +39,30 @@ export default function DeadLetter() {
           <EmptyState icon={<Inbox className="size-4" />} title="Nothing in the dead letter queue" description="Jobs land here after their last retry fails." />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[360px_1fr]">
-          <Card title={`${num(total)} dead-lettered`} padded={false}>
+        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+          <Card title={`${num(total)} failed for good`} padded={false}>
             <ul>
               <li>
-                <button onClick={() => setGroup(null)} className={cn("flex w-full items-center justify-between border-b border-line px-4 py-2.5 text-left text-[13px] hover:bg-surface-2", !group && "bg-surface-2")}>
-                  All groups <span className="font-mono text-[12px] text-muted">{num(total)}</span>
+                <button onClick={() => setGroup(null)} className={cn("flex w-full items-center justify-between border-b border-line px-5 py-3.5 text-left text-[16px] font-bold hover:bg-surface-2", !group && "bg-surface-2 shadow-[inset_4px_0_0_var(--fg)]")}>
+                  All groups <span className="font-mono text-[13px] text-muted">{num(total)}</span>
                 </button>
               </li>
               {summary.data.map((g) => {
                 const active = group?.name === g.name && group.code === g.code;
                 return (
                   <li key={`${g.name}:${g.code}`}>
-                    <button onClick={() => setGroup({ name: g.name, code: g.code })} className={cn("block w-full border-b border-line px-4 py-2.5 text-left last:border-0 hover:bg-surface-2", active && "bg-surface-2")}>
+                    <button onClick={() => setGroup({ name: g.name, code: g.code })} className={cn("block w-full border-b border-line px-5 py-3.5 text-left last:border-0 hover:bg-surface-2", active && "bg-surface-2 shadow-[inset_4px_0_0_var(--fg)]")}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[12.5px] font-medium">{g.name}</span>
-                        <span className="font-mono text-[12px] text-err">{num(g.count)}</span>
+                        <span className="flex min-w-0 items-center gap-3">
+                          <StockChip name={g.name} />
+                          <span className="display-narrow truncate text-[19px]">{g.name}</span>
+                        </span>
+                        <span className="display text-[22px] text-err tabular-nums">{num(g.count)}</span>
                       </div>
-                      <p className="mt-0.5 truncate text-[12px] text-muted">
+                      <p className="mt-2 truncate text-[13px] text-muted">
                         <span className="font-mono">{g.code ?? "UNKNOWN"}</span> · {g.sampleMessage ?? "no message"}
                       </p>
-                      <p className="text-[11.5px] text-muted">last {timeAgo(g.lastFailedAt)}</p>
+                      <p className="text-[12.5px] text-muted">last {timeAgo(g.lastFailedAt)}</p>
                     </button>
                   </li>
                 );
@@ -87,7 +91,7 @@ export default function DeadLetter() {
             ) : jobs.isLoading ? (
               <Skeleton className="m-4 h-32" />
             ) : rows.length === 0 ? (
-              <p className="px-4 py-10 text-center text-[13px] text-muted">No jobs in this group.</p>
+              <p className="px-4 py-10 text-center text-[14px] text-muted">No jobs in this group.</p>
             ) : (
               <Table>
                 <thead>
@@ -102,22 +106,23 @@ export default function DeadLetter() {
                   {rows.map((j) => (
                     <Tr key={j.id}>
                       <Td>
-                        <Link to={`/app/jobs/${j.id}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                        <StockChip name={j.name} className="mr-3 size-8 align-middle" />
+                        <Link to={`/app/jobs/${j.id}`} className="font-semibold hover:text-accent-text">
                           {j.name}
                         </Link>
-                        <span className="ml-2 font-mono text-[11.5px] text-muted">{shortId(j.id)}</span>
+                        <span className="ml-2 font-mono text-[12.5px] text-muted">{shortId(j.id)}</span>
                       </Td>
-                      <Td className="max-w-[360px] truncate text-[12.5px]">
+                      <Td className="max-w-[360px] truncate text-[13.5px]">
                         <span className="font-mono text-err">{j.error?.code}</span> <span className="text-fg-2">{j.error?.message}</span>
                       </Td>
-                      <Td className="text-right font-mono text-[12.5px]">{j.attempts}</Td>
+                      <Td className="text-right font-mono text-[13.5px]">{j.attempts}</Td>
                       <Td className="text-fg-2">{timeAgo(j.finishedAt)}</Td>
                     </Tr>
                   ))}
                 </tbody>
               </Table>
             )}
-            {(jobs.data?.meta?.nextCursor as string | null) && <p className="border-t border-line px-4 py-2 text-[12px] text-muted">Showing the 100 most recent. Retry these, then the next batch appears.</p>}
+            {(jobs.data?.meta?.nextCursor as string | null) && <p className="border-t border-line px-4 py-2 text-[13px] text-muted">Showing the 100 most recent. Retry these, then the next batch appears.</p>}
           </Card>
         </div>
       )}

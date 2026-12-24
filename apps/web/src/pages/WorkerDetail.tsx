@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { UtilizationChart } from "@/components/charts";
+import { StockChip } from "@/components/ticket";
 import { Card, EmptyState, ErrorState, Skeleton } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/ui/status";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
@@ -24,21 +25,21 @@ export default function WorkerDetail() {
 
   return (
     <>
-      <Link to="/app/workers" className="mb-3 inline-flex items-center gap-1 text-[12.5px] text-muted hover:text-fg">
+      <Link to="/app/workers" className="mb-3 inline-flex items-center gap-1 text-[13.5px] text-muted hover:text-fg">
         <ArrowLeft className="size-3.5" /> Workers
       </Link>
       <header className="mb-6">
         <div className="flex items-center gap-3">
-          <h1 className="font-mono text-[19px] font-semibold tracking-tight">{w.name}</h1>
-          <StatusBadge status={w.status} className="text-[13px]" />
+          <h1 className="display text-[clamp(28px,4vw,42px)] [overflow-wrap:anywhere]">{w.name}</h1>
+          <StatusBadge status={w.status} className="text-[14px]" />
         </div>
-        <p className="mt-1 text-[12.5px] text-muted">
+        <p className="mt-1 text-[13.5px] text-muted">
           {w.hostname} · pid {w.pid} · v{w.version} · started {dateTime(w.startedAt)}
           {w.stoppedAt && ` · stopped ${dateTime(w.stoppedAt)}`}
         </p>
       </header>
 
-      <div className="mb-4 grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-5 [&>*]:border-line [&>*:not(:last-child)]:border-r">
+      <div className="floor mb-4 grid grid-cols-2 gap-y-2 rounded-[8px] px-2 py-3 sm:grid-cols-5">
         {[
           ["Slots busy", `${w.activeJobs}/${w.concurrency}`],
           ["Completed", num(w.completedJobs)],
@@ -47,36 +48,36 @@ export default function WorkerDetail() {
           ["Memory (RSS)", rss != null ? `${Math.round(rss)} MB` : "—"],
         ].map(([k, v]) => (
           <div key={k} className="px-4 py-3">
-            <p className="text-[12px] text-muted">{k}</p>
-            <p className="mt-1 font-mono text-[18px] font-medium">{v}</p>
+            <p className="text-[13px] text-muted">{k}</p>
+            <p className="display-narrow mt-1 text-[26px] tabular-nums">{v}</p>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_360px]">
-        <Card title="Slot utilization" actions={<span className="text-[12px] text-muted">from heartbeats</span>}>
-          {util.length > 1 ? <UtilizationChart data={util} range="1h" height={200} /> : <p className="py-10 text-center text-[13px] text-muted">Not enough heartbeats yet.</p>}
+        <Card title="Slot utilization" actions={<span className="text-[13px] text-muted">from heartbeats</span>}>
+          {util.length > 1 ? <UtilizationChart data={util} range="1h" height={200} /> : <p className="py-10 text-center text-[14px] text-muted">Not enough heartbeats yet.</p>}
         </Card>
         <Card title="Running now" padded={false}>
           {w.currentJobs.length === 0 ? (
-            <p className="px-4 py-8 text-center text-[13px] text-muted">Idle.</p>
+            <p className="px-4 py-8 text-center text-[14px] text-muted">Idle.</p>
           ) : (
             <ul>
               {w.currentJobs.map((j) => (
-                <li key={j.id} className="flex items-center justify-between border-b border-line px-4 py-2.5 last:border-0">
-                  <Link to={`/app/jobs/${j.id}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                <li key={j.id} className="flex items-center justify-between border-b border-line px-5 py-3 last:border-0">
+                  <Link to={`/app/jobs/${j.id}`} className="font-semibold hover:text-accent-text">
                     {j.name}
                   </Link>
-                  <span className="text-[12px] text-muted">{timeAgo(j.startedAt)}</span>
+                  <span className="text-[13px] text-muted">{timeAgo(j.startedAt)}</span>
                 </li>
               ))}
             </ul>
           )}
-          <div className="border-t border-line px-4 py-3">
-            <p className="mb-1.5 text-[12px] text-muted">Handlers</p>
+          <div className="border-t border-line px-5 py-4">
+            <p className="mb-1.5 text-[13px] text-muted">Handlers</p>
             <div className="flex flex-wrap gap-1">
               {w.handlers.map((h) => (
-                <span key={h} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px] text-fg-2">
+                <span key={h} className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[12.5px] text-fg-2">
                   {h}
                 </span>
               ))}
@@ -87,7 +88,7 @@ export default function WorkerDetail() {
 
       <Card title="Recent executions" padded={false} className="mt-4">
         {w.recentExecutions.length === 0 ? (
-          <p className="px-4 py-8 text-center text-[13px] text-muted">No executions in this project yet.</p>
+          <p className="px-4 py-8 text-center text-[14px] text-muted">No executions in this project yet.</p>
         ) : (
           <Table>
             <thead>
@@ -103,15 +104,16 @@ export default function WorkerDetail() {
               {w.recentExecutions.map((e) => (
                 <Tr key={e.id}>
                   <Td>
-                    <Link to={`/app/jobs/${e.jobId}`} className="font-mono text-[12.5px] hover:text-accent-text">
+                    <StockChip name={e.jobName} className="mr-3 size-8 align-middle" />
+                    <Link to={`/app/jobs/${e.jobId}`} className="font-semibold hover:text-accent-text">
                       {e.jobName}
                     </Link>
                   </Td>
-                  <Td className="font-mono text-[12.5px]">#{e.attempt}</Td>
+                  <Td className="font-mono text-[13.5px]">#{e.attempt}</Td>
                   <Td>
                     <StatusBadge status={e.status} />
                   </Td>
-                  <Td className="text-right font-mono text-[12.5px] text-fg-2">{duration(e.durationMs)}</Td>
+                  <Td className="text-right font-mono text-[13.5px] text-fg-2">{duration(e.durationMs)}</Td>
                   <Td className="text-fg-2">{timeAgo(e.startedAt)}</Td>
                 </Tr>
               ))}

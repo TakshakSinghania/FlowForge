@@ -75,6 +75,5 @@ test("register → project → API key → submit → logs → retry → complet
 
   // worker monitoring: the dev worker that ran these jobs is listed as live
   await page.getByRole("link", { name: "Workers", exact: true }).click();
-  await expect(page.locator("tbody tr").first()).toBeVisible();
-  await expect(page.locator("tbody").getByText(/Online|Busy|Idle/).first()).toBeVisible();
+  await expect(page.getByRole("list", { name: "Fleet" }).getByText(/Online|Busy|Idle/).first()).toBeVisible();
 });
