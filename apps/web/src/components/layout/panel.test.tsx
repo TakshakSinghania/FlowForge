@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe("side panel", () => {
-  it("turns the lights off and on again with the lamp", () => {
+  it("switches to dark and back to light with the lamp", () => {
     render(<Lamp />);
     const lamp = screen.getByRole("button", { name: /light and dark/ });
     fireEvent.click(lamp);

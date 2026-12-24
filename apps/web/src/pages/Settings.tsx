@@ -332,7 +332,7 @@ function Account() {
         </form>
       </Card>
       <Card title="Light and dark">
-        <p className="max-w-[60ch] text-[15px] text-fg-2">Pull the cord on the lamp in the side panel to switch the lights on or off.</p>
+        <p className="max-w-[60ch] text-[15px] text-fg-2">Pull the cord on the lamp in the side panel. Lamp on is dark mode, lamp off is light mode.</p>
         <label className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold">
           <input type="checkbox" className="size-[17px]!" checked={theme === "system"} onChange={(e) => setTheme(e.target.checked ? "system" : document.documentElement.classList.contains("dark") ? "dark" : "light")} />
           Follow my computer’s setting instead

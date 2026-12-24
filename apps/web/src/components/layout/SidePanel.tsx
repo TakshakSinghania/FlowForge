@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { useUi } from "@/store/ui";
 import { cn } from "../ui/cn";
 import { Logo } from "./Logo";
 
-/** The shop lamp. Pulling the cord sets the light or dark theme; following the computer is an option in Settings. */
+/** The shop lamp: lit in the dark theme, off in the light one. Pulling the cord switches; following the computer is an option in Settings. */
 export function Lamp({ className }: { className?: string }) {
   const setTheme = useUi((s) => s.setTheme);
+  const glow = useId(); // a page can hold two lamps, and a gradient inside the hidden one doesn't paint
   return (
     <button
       type="button"
@@ -15,11 +16,11 @@ export function Lamp({ className }: { className?: string }) {
       className={cn("lamp group block w-10 shrink-0 rounded-b-md", className)}
     >
       <svg viewBox="0 0 44 76" className="block w-full overflow-visible" aria-hidden>
-        <linearGradient id="lamp-glow" x2="0" y2="1">
+        <linearGradient id={glow} x2="0" y2="1">
           <stop stopColor="#f0b93c" stopOpacity={0.5} />
           <stop offset="1" stopColor="#f0b93c" stopOpacity={0} />
         </linearGradient>
-        <path className="lamp-on" d="M8 35h28l12 46H-4z" fill="url(#lamp-glow)" />
+        <path className="lamp-on" d="M8 35h28l12 46H-4z" fill={`url(#${glow})`} />
         <path d="M22 0v17" stroke="currentColor" strokeWidth={1.8} />
         <g className="lamp-cord transition-[translate] group-hover:translate-y-0.5">
           <path d="M31 33v20" stroke="currentColor" strokeWidth={1.4} />
