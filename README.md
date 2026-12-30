@@ -371,7 +371,8 @@ curl -X POST http://localhost:4000/api/v1/jobs \
 ```
 
 Returns `201 Created` with `{ "data": job }`. Repeating the request with the same idempotency key returns the
-existing job with `200` and the header `Idempotent-Replayed: true`.
+existing job with `200` and the header `Idempotent-Replayed: true`. An empty `Idempotency-Key` header is
+treated as no key, so each request creates a new job.
 
 #### Submit a job (SDK)
 
