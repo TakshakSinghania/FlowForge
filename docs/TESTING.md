@@ -24,6 +24,12 @@ npm run lint
 * **E2E browser.** The E2E test uses the locally installed Google Chrome (`channel: "chrome"`), so no
   browser download is needed.
 
+## Automatic checks
+
+`.github/workflows/ci.yml` runs on every pull request and on every push to `main`. One job runs lint, the
+type check and the build. The other runs the unit, integration and web tests against PostgreSQL 16 and
+Redis 7. The Playwright test is not part of it; run it locally.
+
 ## Latest results
 
 | Suite | Files | Tests | Result |
