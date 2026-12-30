@@ -153,6 +153,14 @@ describe("jobs API", () => {
     expect(b.headers["idempotent-replayed"]).toBe("true");
   });
 
+  it("idempotency key: an empty header counts as no key", async () => {
+    const { api, auth } = await signup(engine);
+    const a = await api().post("/api/v1/jobs").set(auth).set("idempotency-key", "").send(email).expect(201);
+    const b = await api().post("/api/v1/jobs").set(auth).set("idempotency-key", "").send(email).expect(201);
+    expect(b.body.data.id).not.toBe(a.body.data.id);
+    expect(b.body.data.idempotencyKey).toBeNull();
+  });
+
   it("rejects oversized bodies and malformed JSON with clean errors", async () => {
     const { api, auth } = await signup(engine);
     const big = await api().post("/api/v1/jobs").set(auth).send({ name: "bench.noop", payload: { blob: "x".repeat(300_000) } }).expect(413);
