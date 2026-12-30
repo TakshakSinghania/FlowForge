@@ -18,8 +18,8 @@ export function jobRoutes(engine: Engine) {
 
   r.post("/", authorize("jobs.write"), async (req, res) => {
     const body = parse(createJobSchema, req.body);
-    // Idempotency-Key header is accepted as an alias for the body field
-    const headerKey = req.header("idempotency-key");
+    // Idempotency-Key header is accepted as an alias for the body field; an empty one means no key
+    const headerKey = req.header("idempotency-key") || undefined;
     const [result] = await createJobs(engine, projectId(req), [{ ...body, idempotencyKey: body.idempotencyKey ?? headerKey }]);
     res.setHeader("Idempotent-Replayed", String(!result!.created));
     res.status(result!.created ? 201 : 200).json({ data: serializeJob(result!.job) });
