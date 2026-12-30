@@ -502,6 +502,8 @@ npm run test:e2e
 npm run typecheck && npm run lint && npm run build
 ```
 
+GitHub Actions runs all of these on every pull request, except the end-to-end test.
+
 | Suite | Tests | What it covers |
 |---|---:|---|
 | **Unit** | 38 | State machine, retry policy, EDF priority scores, DAG validation, payload limits, SDK client, password hashing, authorization policy, secret redaction |
